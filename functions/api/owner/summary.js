@@ -36,5 +36,6 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const lf = await db.select(env, 'late_fees', { filters: { status: eq('paid') }, select: 'partner_id,month,partner_cents,fee_cents,partner_paid_at', limit: 5000 }).catch(() => []); // table may not exist yet
   const lateFees = {}; // "partner|month" -> { partnerCents, feeCents }
   for (const f of lf) { const t = (lateFees[`${f.partner_id}|${f.month}`] ||= { partnerCents: 0, feeCents: 0 }); if (!f.partner_paid_at) t.partnerCents += f.partner_cents; t.feeCents += f.fee_cents; }
-  return json({ ok: true, today, payCents: PAYOUT_CENTS, stats: Object.values(stats), payouts, sources, others, lateFees });
+  const wl = await db.select(env, 'waitlist', { select: 'email,created_at', order: 'created_at.desc', limit: 500 }).catch(() => []); // table may not exist yet
+  return json({ ok: true, today, payCents: PAYOUT_CENTS, stats: Object.values(stats), payouts, sources, others, lateFees, waitlist: wl });
 });

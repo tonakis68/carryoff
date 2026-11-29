@@ -10,6 +10,7 @@ import * as ownerTotp from '../functions/api/auth/owner/totp.js';
 import * as me from '../functions/api/me.js';
 import * as logout from '../functions/api/auth/logout.js';
 import * as apply from '../functions/api/apply.js';
+import * as waitlist from '../functions/api/waitlist.js';
 import * as checkout from '../functions/api/checkout.js';
 import * as webhook from '../functions/api/stripe-webhook.js';
 import * as bookingApi from '../functions/api/booking.js';
@@ -35,7 +36,7 @@ const env = {
 };
 
 // ---------- fake backends ----------
-const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [] };
+const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [], waitlist: [] };
 let geoResult = [{ lat: '43.2051', lon: '27.9102' }]; const geoCalls = [];
 let refundFails = false; const refunds = [];
 const outbox = [];
@@ -597,5 +598,19 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   const saved = { ...env }; delete env.RESEND_API_KEY;
   const r = await post(partnerSend, { email: 'mosaic@example.com' });
   assert.equal(r.status, 503); Object.assign(env, saved); ok('missing settings give a clean "not configured" answer');
+}
+// ---------- waiting list ----------
+{
+  tables.waitlist.length = 0;
+  let r = await post(waitlist, { email: '  Tourist@Example.COM ' });
+  assert.equal((await r.json()).ok, true); assert.equal(tables.waitlist.length, 1); assert.equal(tables.waitlist[0].email, 'tourist@example.com');
+  await post(waitlist, { email: 'tourist@example.com' }); assert.equal(tables.waitlist.length, 1); ok('waiting list saves a clean email once');
+  assert.equal((await post(waitlist, { email: 'nope' })).status, 400);
+  await post(waitlist, { email: 'bot@example.com', website: 'x' }); assert.equal(tables.waitlist.length, 1); ok('waiting list rejects bad emails and ignores bots');
+  const bad = await waitlist.onRequestPost({ env, request: new Request(ORIGIN + '/api/waitlist', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{"email":"a@b.co"}' }) });
+  assert.ok(bad.status >= 400); assert.equal(tables.waitlist.length, 1); ok('waiting list refuses other sites');
+  const owner = (await cookieHeader((await makeToken(env, 'owner', 'owner')).token, 60)).split(';')[0];
+  const sm = await (await oSummary.onRequestGet({ env, request: new Request(ORIGIN + '/api/owner/summary', { headers: { cookie: owner } }) })).json();
+  assert.equal(sm.waitlist.length, 1); ok('owner summary lists the waiting list');
 }
 console.log(`\n${passed} checks passed`);

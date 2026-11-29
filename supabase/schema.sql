@@ -172,3 +172,13 @@ select cron.schedule('delete-old-bag-photos', '17 3 * * *', $$
   where photo_data is not null
     and coalesce(returned_at, stored_at) < now() - interval '14 days'
 $$);
+
+-- "Opening soon" waiting list: visitors leave an email to hear when the first places open.
+create table if not exists waitlist (
+  id bigint generated always as identity primary key,
+  email text not null unique,
+  created_at timestamptz not null default now()
+);
+alter table waitlist enable row level security;
+revoke all on waitlist from anon, authenticated;
+grant all on waitlist to service_role;
