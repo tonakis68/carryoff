@@ -1,5 +1,6 @@
 import { db, eq } from '../../_shared/db.js';
 import { nowInVarna } from '../../_shared/pricing.js';
+import { purgeOldPhotos } from '../../_shared/retention.js';
 import { requireRole } from '../../_shared/session.js';
 import { handler, json } from '../../_shared/util.js';
 
@@ -11,6 +12,7 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const p = (await db.select(env, 'partners', { filters: { id: eq(s.sub), active: eq('true') }, limit: 1 }))[0];
   if (!p) return json({ ok: false, error: 'not_logged_in' }, 401);
   const today = nowInVarna().date;
+  await purgeOldPhotos(env);
   const [y, m] = today.split('-').map(Number);
   const from = new Date(Date.UTC(y, m - 1 - 3, 1)).toISOString().slice(0, 10); // this month and the 3 before
   const rows = await db.select(env, 'bookings', {

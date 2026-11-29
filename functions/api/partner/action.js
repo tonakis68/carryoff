@@ -35,7 +35,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
 
   if (b.action === 'return') {
     if (bk.status !== 'stored') throw new HttpError(409, 'wrong_status');
-    const done = await db.update(env, 'bookings', where('stored'), { status: 'returned', returned_at: new Date().toISOString(), photo_data: null });
+    const done = await db.update(env, 'bookings', where('stored'), { status: 'returned', returned_at: new Date().toISOString() });
     if (done.length) await sendMail(env, { to: bk.customer_email, ...tpl.bagsReturned({ name: bk.customer_name }) });
     return json({ ok: true, status: 'returned' });
   }

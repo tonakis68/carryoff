@@ -164,3 +164,11 @@ grant all on late_fees to service_role;
 
 -- Partner's half paid out straight away (fee paid after its month had ended)
 alter table late_fees add column if not exists partner_paid_at timestamptz;
+
+-- Photos of bags are wiped 14 days after hand-back (nightly at 03:17 UTC). Needs the pg_cron extension.
+create extension if not exists pg_cron;
+select cron.schedule('delete-old-bag-photos', '17 3 * * *', $$
+  update bookings set photo_data = null
+  where photo_data is not null
+    and coalesce(returned_at, stored_at) < now() - interval '14 days'
+$$);

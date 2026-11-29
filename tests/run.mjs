@@ -46,6 +46,7 @@ function matches(row, k, v) {
   const [op, ...r] = v.split('.'); const val = r.join('.');
   const x = row[k];
   if (op === 'eq') return String(x) === val;
+  if (op === 'not') return !matches(row, k, val);
   if (op === 'is') return val === 'null' ? x == null || x === undefined : x != null;
   if (op === 'gte') return String(x) >= val;
   if (op === 'gt') return String(x) > val;
@@ -412,7 +413,7 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   assert.equal(j.status, 'stored'); assert.equal(j.photo, photo); assert.deepEqual(j.tags, ['7', '8']); ok('customer sees status, tags and photo');
 
   r = await act(aurora, { ref: 'CO-AAAA1', action: 'return' });
-  assert.equal(A.status, 'returned'); assert.equal(A.photo_data, null); assert.match(outbox.at(-1).subject, /handed back/i);
+  assert.equal(A.status, 'returned'); assert.equal(A.photo_data, photo); /* kept 14 days */ assert.match(outbox.at(-1).subject, /handed back/i);
   assert.equal((await act(aurora, { ref: 'CO-AAAA1', action: 'return' })).status, 409); ok('bags handed back: status updated, photo deleted, customer thanked');
 
   refundFails = true; r = await act(aurora, { ref: 'CO-BBBB2', action: 'refuse' });
@@ -461,6 +462,13 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   const st = j.stats.find((x) => x.partner === 'aurora' && x.month === last.slice(0, 7));
   assert.equal(st.bags, 3); assert.equal(st.revCents, 1500); ok('owner sees bags and customer payments per partner and month; refused bookings do not count');
   { mk('CO-USE01', { status: 'stored', n_pack: 2, n_med: 1, n_large: 0 }); mk('CO-USE02', { status: 'booked', n_pack: 1, n_med: 0, n_large: 0 }); const pj = await (await get(oPartners, owner)).json(); const ua = pj.usage.aurora; assert.equal(ua.stored, 3); assert.equal(ua.today, 4); ok('owner partner list reports bags stored now and booked today per partner'); }
+  { // photos are wiped 14 days after hand-back
+    const old = mk('CO-PHO01', { status: 'returned', photo_data: photo, returned_at: new Date(Date.now() - 15 * 86400000).toISOString() });
+    const fresh = mk('CO-PHO02', { status: 'returned', photo_data: photo, returned_at: new Date(Date.now() - 13 * 86400000).toISOString() });
+    const lost = mk('CO-PHO03', { status: 'stored', photo_data: photo, stored_at: new Date(Date.now() - 20 * 86400000).toISOString() });
+    await get(pBookings, aurora);
+    assert.equal(old.photo_data, null); assert.equal(fresh.photo_data, photo); assert.equal(lost.photo_data, null); ok('photos are deleted 14 days after hand-back (or check-in if never collected) and not before');
+  }
   assert.equal((await post(oPayout, { partner: 'aurora', month }, owner)).status, 400); ok('the running month cannot be paid out');
   // late collection fee: 3x the price by payment link, partner gets half
   {

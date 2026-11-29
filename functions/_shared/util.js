@@ -118,4 +118,4 @@ export function cleanSource(v) {
   const m = /^other:\s*(.+)$/is.exec(s), t = m && m[1].replace(/\s+/g, ' ').trim();
   return t && t.length >= 2 && t.length <= 100 ? 'other: ' + t : null;
 }
-export const TERMS_VERSION = '2026-11-28';
+export const TERMS_VERSION = '2026-11-29';

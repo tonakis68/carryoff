@@ -1,5 +1,6 @@
 import { db, eq } from '../../_shared/db.js';
 import { nowInVarna } from '../../_shared/pricing.js';
+import { purgeOldPhotos } from '../../_shared/retention.js';
 import { requireRole } from '../../_shared/session.js';
 import { handler, json } from '../../_shared/util.js';
 
@@ -9,6 +10,7 @@ export const PAYOUT_CENTS = 50; // per bag stored, whatever the size or length o
 export const onRequestGet = handler(async ({ request, env }) => {
   await requireRole(env, request, 'owner');
   const today = nowInVarna().date;
+  await purgeOldPhotos(env);
   const [y, m] = today.split('-').map(Number);
   const from = new Date(Date.UTC(y, m - 1 - 3, 1)).toISOString().slice(0, 10);
   const q = (select) => db.select(env, 'bookings', { filters: { status: 'in.(booked,stored,returned,refused)', drop_date: `gte.${from}` }, select, limit: 5000 });
