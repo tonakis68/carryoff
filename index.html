@@ -3326,7 +3326,7 @@ function ownerLogin(){
 }
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function ownerSubnav(){
-  return '<div class="nav" role="group" aria-label="'+T("Owner sections")+'"><button type="button" data-osub="earn" aria-current="'+((pv.ownSub||'earn')==='earn')+'">'+T("Earnings")+'</button><button type="button" data-osub="partners" aria-current="'+(pv.ownSub==='partners')+'">'+T("Partners")+'</button><button type="button" data-osub="apps" aria-current="'+(pv.ownSub==='apps')+'">'+T("Applications")+(pv.ownApps&&pv.ownApps.length?' ('+pv.ownApps.length+')':'')+'</button></div>';
+  return '<div class="nav" role="group" aria-label="'+T("Owner sections")+'"><button type="button" data-osub="earn" aria-current="'+((pv.ownSub||'earn')==='earn')+'">'+T("Earnings")+'</button><button type="button" data-osub="partners" aria-current="'+(pv.ownSub==='partners')+'">'+T("Partners")+'</button><button type="button" data-osub="apps" aria-current="'+(pv.ownSub==='apps')+'">'+T("Applications")+(pv.ownApps&&pv.ownApps.length?' ('+pv.ownApps.length+')':'')+'</button><button type="button" data-osub="wait" aria-current="'+(pv.ownSub==='wait')+'">'+T("Waiting list")+(pv.ownWait&&pv.ownWait.length?' ('+pv.ownWait.length+')':'')+'</button></div>';
 }
 var PDORD=[1,2,3,4,5,6,0];
 function pdOpts(sel,blank,full){var h=blank?'<option value=""></option>':'',m,t;for(m=0;m<=1440;m+=15){if(m===1440&&!full)break;t=m===1440?'24:00':tStr(m);h+='<option value="'+t+'"'+(t===sel?' selected':'')+'>'+t+'</option>'}return h}
@@ -3528,6 +3528,7 @@ function ownerView(){
   if(!pv.ownerIn)return ownerLogin();
   if(pv.ownSub==='partners')return ownerSubnav()+ownerPartnersView();
   if(pv.ownSub==='apps')return ownerSubnav()+ownerAppsView();
+  if(pv.ownSub==='wait')return ownerSubnav()+ownerWaitView();
   var key=pv.month||NOWK,T0={bags:0,rev:0,fees:0,payout:0,keep:0};
   var rowsH=(pv.ownPartners||[]).map(function(l){
     var x=(pv.ownStats||{})[l.id+'|'+key]||{bags:0,revCents:0,bookings:0},t={bags:x.bags,rev:x.revCents/100};
@@ -3541,7 +3542,6 @@ function ownerView(){
    ("<div class=\"tscroll\">"+"<table class=\"tiers\">"+"<thead>"+"<tr>"+"<th scope=\"col\">"+T("Partner")+"</th>"+"<th scope=\"col\">"+T("Bags")+"</th>"+"<th scope=\"col\">"+T("Partner payout")+"</th>"+"<th scope=\"col\">"+T("Customer payments")+"</th>"+"<th scope=\"col\">"+T("Card fees (estimate)")+"</th>"+"<th scope=\"col\">"+T("CarryOff keeps")+"</th>"+"<th scope=\"col\">"+T("Payout status")+"</th>"+"</tr>"+"</thead>"+"<tbody>")+rowsH+
    ("<tr>"+"<th scope=\"row\">"+T("Total")+"</th>"+"<td>")+T0.bags+'</td><td>'+fmt.format(T0.payout)+'</td><td>'+fmt.format(T0.rev)+'</td><td>'+fmt.format(T0.fees)+'</td><td>'+fmt.format(T0.keep)+'</td><td></td></tr></tbody></table></div>'+
    lfBlock()+
-   waitBlock()+
    srcBlock(key)+
    ("<p class=\"note\" style=\"margin:0\">"+T("Card fees are estimated at 1.5% plus €0.25 per booking. Tap “Mark as paid” after you send the bank transfer.")+"</p>"+"</div>"+"</div>");
 }
@@ -3594,7 +3594,7 @@ function lfInner(){
   if(list.length)h+='<button type="button" class="btn sec2" data-lfrefresh="1" style="min-height:36px;padding:4px 10px;justify-self:start">'+T("Refresh")+'</button><div class="tscroll"><table class="tiers"><thead><tr><th scope="col">'+T("Booking")+'</th><th scope="col">'+T("Fee")+'</th><th scope="col">'+T("Status")+'</th></tr></thead><tbody>'+list.map(function(f){return '<tr><th scope="row">'+esc(f.ref)+'</th><td>'+fmt.format(f.fee_cents/100)+'</td><td>'+(f.status==='paid'?T("Paid"):T("Waiting for payment"))+'</td></tr>'}).join('')+'</tbody></table></div>';
   return h;
 }
-function waitBlock(){var w=pv.ownWait||[];return '<div><h3 style="margin:0 0 6px;font-size:15px">'+T("Waiting list")+' ('+w.length+')</h3><p class="note" style="margin:0 0 8px">'+T("People who asked to hear when the first places open.")+'</p>'+(w.length?'<div class="tscroll" style="max-height:220px;overflow:auto"><table class="tiers"><tbody>'+w.map(function(x){return '<tr><td>'+esc(x.email)+'</td><td>'+esc(String(x.created_at||'').slice(0,10))+'</td></tr>'}).join('')+'</tbody></table></div>':'')+'</div>'}
+function ownerWaitView(){var w=pv.ownWait||[];return '<div class="pcol"><div class="panel-card"><div><h2>'+T("Waiting list")+' ('+w.length+')</h2><p class="sub">'+T("People who asked to hear when the first places open.")+'</p></div>'+(w.length?'<div class="tscroll"><table class="tiers"><tbody>'+w.map(function(x){return '<tr><td>'+esc(x.email)+'</td><td>'+esc(String(x.created_at||'').slice(0,10))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">'+T("No one yet.")+'</div>')+'</div></div>'}
 function lfBlock(){return '<div><h3 style="margin:0 0 6px;font-size:15px">'+T("Late collection fee")+'</h3><p class="note" style="margin:0 0 8px">'+T("For bags collected after the agreed time: the customer pays 3 times the booking price by payment link, and the partner gets half.")+'</p><div id="lfBox" style="display:grid;gap:10px">'+lfInner()+'</div></div>'}
 function lfDraw(){var b=document.getElementById('lfBox');if(!b)return;var i=document.getElementById('lfRef');if(i){pv.lf=pv.lf||{};pv.lf.ref=i.value}b.innerHTML=lfInner();if(i&&document.activeElement===i){var n=document.getElementById('lfRef');if(n)n.focus()}}
 function lfPoll(){api('/api/owner/latefee').then(function(j){if(!j||!j.ok)return;var was=(pv.lfList||[]).filter(function(f){return f.status==='sent'}).length,now=j.fees.filter(function(f){return f.status==='sent'}).length;pv.lfList=j.fees;lfDraw();if(now<was)loadOwner()})}
