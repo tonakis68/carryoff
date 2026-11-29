@@ -182,3 +182,6 @@ create table if not exists waitlist (
 alter table waitlist enable row level security;
 revoke all on waitlist from anon, authenticated;
 grant all on waitlist to service_role;
+
+-- Added later: venue (trade) name on partner applications
+alter table partner_applications add column if not exists venue text;
