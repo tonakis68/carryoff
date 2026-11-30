@@ -3078,6 +3078,9 @@ function phoneField(id,label,cls,err,val){
 }
 function phoneOk(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'');return d.length>=6&&d.length<=12&&/^[\d\s()\-.]+$/.test($('#'+id).value.trim())}
 function phoneVal(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'');return '+'+$('#'+id+'c').value+' '+d}
+/* Bulgarian mobile numbers on the partner form: 0888888888 is kept and shown as 0888 888 888. */
+function bgPhone(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'').replace(/^359(?=\d{9}$)/,'');return d.length===9?'0'+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):''}
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.id==='ps-phone'&&$('#ps-phonec').value==='359'&&/^\+?[\d\s()\-.]+$/.test(t.value.trim())){var f=bgPhone('ps-phone');if(f)t.value=f}});
 function qrTok(ref){var h=2166136261;for(var i=0;i<ref.length;i++){h^=ref.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+(Math.imul(h,31)>>>0).toString(36)}
 function qrLink(ref){return location.origin+'/?b='+ref+'&k='+((state.last&&state.last.ref===ref&&state.last.k)||qrTok(ref))}
 function qrSVG(t){try{var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
@@ -3729,7 +3732,7 @@ function submitApp(){
   }
   var btn=g('psForm').querySelector('button[type=submit]');if(btn)btn.disabled=true;
   var days=[].map.call(document.querySelectorAll('input[name=pd]:checked'),function(x){return +x.value});
-  api('/api/apply',{venue:venue,name:name,eik:eik,reg_address:raddr,rep_name:rep,rep_position:pos,vat:vat,type:g('ps-type').value,address:addr,contact:contact,phone:phoneVal('ps-phone'),email:email,cap_pack:cp,cap_med:cm,cap_large:cl,opens:g('ps-open').value,closes:g('ps-close').value,bfrom:bf,bto:bt,days:days,hours:multi?pdr.hours:pdSimple('ps'),website:''}).then(function(j){
+  api('/api/apply',{venue:venue,name:name,eik:eik,reg_address:raddr,rep_name:rep,rep_position:pos,vat:vat,type:g('ps-type').value,address:addr,contact:contact,phone:($('#ps-phonec').value==='359'&&bgPhone('ps-phone'))||phoneVal('ps-phone'),email:email,cap_pack:cp,cap_med:cm,cap_large:cl,opens:g('ps-open').value,closes:g('ps-close').value,bfrom:bf,bto:bt,days:days,hours:multi?pdr.hours:pdSimple('ps'),website:''}).then(function(j){
     if(j.ok){pv.applied={name:name,ref:j.ref,email:email,cap:tp('{0} backpacks, {1} carry-on bags, {2} large',cp,cm,cl)};renderPartner();window.scrollTo(0,0)}
     else{if(btn)btn.disabled=false;g('psErr').textContent=j.error==='too_many'?T("Too many applications. Please try again later."):T("Something went wrong. Please try again later.")}
   });
