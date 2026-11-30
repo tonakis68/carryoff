@@ -3080,7 +3080,7 @@ function phoneOk(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'');r
 function phoneVal(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'');return '+'+$('#'+id+'c').value+' '+d}
 /* Bulgarian mobile numbers on the partner form: 0888888888 is kept and shown as 0888 888 888. */
 function bgPhone(id){var d=$('#'+id).value.replace(/\D/g,'').replace(/^0+/,'').replace(/^359(?=\d{9}$)/,'');return d.length===9?'0'+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):''}
-document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.id==='ps-phone'&&$('#ps-phonec').value==='359'&&/^\+?[\d\s()\-.]+$/.test(t.value.trim())){var f=bgPhone('ps-phone');if(f)t.value=f}});
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&(t.id==='ps-phone'||t.id==='fp')&&$('#'+t.id+'c').value==='359'&&/^\+?[\d\s()\-.]+$/.test(t.value.trim())){var f=bgPhone(t.id);if(f)t.value=f}});
 function qrTok(ref){var h=2166136261;for(var i=0;i<ref.length;i++){h^=ref.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+(Math.imul(h,31)>>>0).toString(36)}
 function qrLink(ref){return location.origin+'/?b='+ref+'&k='+((state.last&&state.last.ref===ref&&state.last.k)||qrTok(ref))}
 function qrSVG(t){try{var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
