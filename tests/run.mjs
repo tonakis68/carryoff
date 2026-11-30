@@ -18,6 +18,7 @@ import * as cancelApi from '../functions/api/cancel.js';
 import * as qrApi from '../functions/api/qr.js';
 import * as pBookings from '../functions/api/partner/bookings.js';
 import * as pAction from '../functions/api/partner/action.js';
+import * as statementApi from '../functions/api/partner/statement.js';
 import * as pPause from '../functions/api/partner/pause.js';
 import * as oSummary from '../functions/api/owner/summary.js';
 import * as oPayout from '../functions/api/owner/payout.js';
@@ -498,6 +499,16 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   r = await (await post(oPayout, { partner: 'aurora', month: last.slice(0, 7) }, owner)).json();
   assert.equal(r.payout.amount_cents, 150 + 2250); assert.equal(r.payout.status, 'paid');
   await post(oPayout, { partner: 'aurora', month: last.slice(0, 7) }, owner); assert.equal(tables.payouts.length, 1); ok('owner marks a month as paid: 3 bags x EUR 0.50 plus half of the late fee, once');
+  {
+    const pm = outbox.filter((m) => m.subject && m.subject.startsWith('CarryOff: изплащане'));
+    assert.equal(pm.length, 1); assert.equal(pm[0].attachments.length, 1); assert.match(pm[0].attachments[0].filename, /^CarryOff-statement-aurora-\d{4}-\d{2}\.pdf$/);
+    assert.ok(Buffer.from(pm[0].attachments[0].content, 'base64').subarray(0, 5).toString() === '%PDF-'); assert.ok(pm[0].text.includes('24,00 €')); ok('marking a month paid emails the partner a PDF statement, once');
+    const sres = await get(statementApi, aurora, '?month=' + last.slice(0, 7)); assert.equal(sres.status, 200); assert.equal(sres.headers.get('content-type'), 'application/pdf');
+    const pdf = Buffer.from(await sres.arrayBuffer()); assert.equal(pdf.subarray(0, 5).toString(), '%PDF-'); if (process.env.DUMP_PDF) (await import('node:fs')).writeFileSync(process.env.DUMP_PDF, pdf);
+    assert.equal((await get(statementApi, '', '?month=' + last.slice(0, 7))).status, 401); assert.equal((await get(statementApi, aurora, '?month=nope')).status, 400);
+    assert.equal((await get(statementApi, owner, '?month=' + last.slice(0, 7))).status, 400); assert.equal((await get(statementApi, owner, '?month=' + last.slice(0, 7) + '&partner=aurora')).status, 200);
+    assert.equal((await get(statementApi, aurora, '?month=' + last.slice(0, 7) + '&partner=someone-else')).headers.get('content-disposition').includes('aurora'), true); ok('a partner downloads only their own statement as PDF; the owner can fetch any');
+  }
   j = await (await get(pBookings, aurora)).json(); assert.equal(j.payouts[0].status, 'paid'); ok('partner sees the month as paid');
   assert.equal((await post(oLate, { ref: 'CO-LAST1', partnerPaid: true }, aurora)).status, 401);
   assert.equal((await post(oLate, { ref: 'CO-LAST1', partnerPaid: true }, owner)).status, 200);

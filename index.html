@@ -3313,7 +3313,6 @@ function earnView(){
    ("<div class=\"lines\">"+"<div>"+"<dt>"+T("Bags received")+"</dt>"+"<dd>")+t.bags+("</dd>"+"</div>"+"<div>"+"<dt>"+T("Payout status")+"</dt>"+"<dd>")+T(payLabel(st))+("</dd>"+"</div>"+"<div class=\"total\">"+"<span>"+T("You earn")+"</span>"+"<span>")+fmt.format(t.payout)+'</span></div></div>'+
    (t.pending?'<p class="note" style="margin:0">'+tp('{0} bags are booked but not yet received, worth {1}.',t.pending,fmt.format(t.pending*EARN))+'</p>':'')+
    ("<button type=\"button\" class=\"btn sec2\" data-dl=\"1\">"+T("Download statement (PDF)")+"</button>")+
-   (pv.dlNote?("<p class=\"note\" style=\"margin:0\">"+T("The PDF statement is coming soon. Until then your monthly payout details are shown here.")+"</p>"):'')+
    ("</div>"+"<h2 class=\"h2s\">"+T("Bookings behind this total")+"</h2>")+tbl+
    ("<p class=\"note\" style=\"margin:0\">"+T("A bag counts once you tap “Bags received”. Refused bags earn nothing. Payouts are made in the first week of the next month.")+"</p>"+"</div>");
 }
@@ -3770,7 +3769,7 @@ pa.addEventListener('click',function(e){
    if(e.target.closest('[data-pverify]')){pv.lgErr=false;api('/api/auth/partner/verify',{email:pv.lgEmail,code:document.getElementById('pCode').value.trim()}).then(function(j){if(j.ok&&byId(j.partner.id)){pv.me=j.partner.id;pv.loc=j.partner.id;pv.lgStep=1;pv.lgInfo='';pv.note=null;pv.hl=null;loadPartner()}else pv.lgErr=j.ok?apiMsg({error:'server_error'}):apiMsg(j);renderPartner()});return}
    if(e.target.closest('[data-plogout]')){api('/api/auth/logout',{});pv.me=null;pv.flow=null;bookings.length=0;pv.lgStep=1;pv.lgErr=false;pv.lgInfo='';renderPartner();return}
    if(e.target.closest('[data-logout]')){api('/api/auth/logout',{});pv.ownerIn=false;pv.ownStep=1;pv.ownErr=false;renderPartner();return}
-   if(e.target.closest('[data-dl]')){pv.dlNote=true;renderPartner()}
+   if(e.target.closest('[data-dl]')){window.location.href='/api/partner/statement?month='+encodeURIComponent(pv.month||NOWK)}
 });
 pa.addEventListener('submit',function(e){
   e.preventDefault();

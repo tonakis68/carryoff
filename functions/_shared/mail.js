@@ -27,24 +27,31 @@ async function log(env, to, kind, status, error) {
   }
 }
 
-async function resend(env, { to, subject, html, text }) {
+async function resend(env, { to, subject, html, text, attachments }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: FROM(env), to: [to], reply_to: REPLY_TO(env), subject, html, text }),
+    body: JSON.stringify({ from: FROM(env), to: [to], reply_to: REPLY_TO(env), subject, html, text, ...(attachments && attachments.length ? { attachments } : {}) }),
   });
   if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text().catch(() => '')).slice(0, 300)}`);
 }
 
 // Returns true if sent, false if not. Never throws: a failed email must not break a booking or a login.
-export async function sendMail(env, { to, subject, html, text, kind }) {
+// Resend wants attachments as base64 text.
+export function b64Bytes(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+export async function sendMail(env, { to, subject, html, text, kind, attachments }) {
   try {
     const rows = await sentToday(env);
     if (rows.length >= RESEND_DAILY_LIMIT - 1) {
       await log(env, to, kind, 'blocked', 'daily limit reached');
       return false;
     }
-    await resend(env, { to, subject, html, text });
+    await resend(env, { to, subject, html, text, attachments });
     await log(env, to, kind, 'sent');
     // One warning per day when we get close to the free-plan limit.
     if (rows.length + 1 >= WARN_AT && env.OWNER_EMAIL && !rows.some((r) => r.kind === 'limit_warning') && kind !== 'limit_warning') {
@@ -111,6 +118,20 @@ export const tpl = {
         `<p>${nm ? `Здравейте, ${esc(nm)}!` : 'Здравейте!'}<br>Благодарим ви, че се присъединихте към CarryOff. Радваме се, че <b>${esc(b.name)}</b> е наш партньор за съхранение, и че ще работим заедно.</p>` +
         `<p><b>Как работи</b></p><ol style="padding-left:20px;margin:0 0 12px"><li>Отворете <a href="${esc(b.origin)}">${esc(b.origin.replace('https://', ''))}</a> на телефона и изберете <b>For partners</b>.</li><li>Въведете този имейл. Изпращаме ви 6-цифрен код. Останете влезли в телефона.</li><li>Когато клиент дойде, сканирайте QR кода му с камерата на телефона (или въведете кода на резервацията). Проверете багажа, запишете номер на етикет за всеки багаж, направете снимка и натиснете <b>Bags received</b>.</li><li>При връщане сканирайте QR кода отново, проверете документа за самоличност и етикетите и натиснете <b>Bags returned</b>.</li></ol>` +
         `<p>Получавате <b>0,50 €</b> за всеки съхранен багаж, с плащане веднъж месечно по банков път. Въпроси: hello@carryoff.eu</p>`),
+    };
+  },
+  // Sent when the owner marks a month as paid. The PDF statement is attached. Bulgarian only.
+  partnerPayout: (b) => {
+    const nm = first(b.contact);
+    return {
+      kind: 'partner_payout',
+      subject: `CarryOff: изплащане за ${b.monthLabel}`,
+      text: `Здравейте${nm ? ', ' + nm : ''}!\n\nИзпратихме плащане от ${b.amount} за ${b.monthLabel} (${b.bags} багажа) за ${b.name}. Парите са по банков път и може да отнеме до един работен ден да се появят по сметката ви.\n\nВ прикачения PDF е отчетът за месеца. Същият отчет можете да изтеглите и от „For partners“, раздел „Приходи“.\n\nВъпроси: hello@carryoff.eu`,
+      html: wrap('Изплащане за ' + b.monthLabel,
+        `<p>${nm ? `Здравейте, ${esc(nm)}!` : 'Здравейте!'}</p>` +
+        `<p>Изпратихме плащане от <b>${esc(b.amount)}</b> за <b>${esc(b.monthLabel)}</b> (${esc(String(b.bags))} багажа) за <b>${esc(b.name)}</b>. Парите са по банков път и може да отнеме до един работен ден да се появят по сметката ви.</p>` +
+        `<p>В прикачения PDF е отчетът за месеца. Същият отчет можете да изтеглите и от „For partners“, раздел „Приходи“.</p>` +
+        `<p>Въпроси: hello@carryoff.eu</p>`),
     };
   },
   // Booking confirmation, sent only after Stripe confirms the payment.
