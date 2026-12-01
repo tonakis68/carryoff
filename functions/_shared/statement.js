@@ -65,7 +65,7 @@ export async function buildStatement(env, partnerId, month, todayMonth) {
   const tableHead = () => {
     y -= 4;
     text('Дата', M, 9, bold, MUTED); text('Резервация', M + 90, 9, bold, MUTED);
-    text('Багажи', M + 300, 9, bold, MUTED, {}); text('Сума', W - M, 9, bold, MUTED, { right: true });
+    text('Чанти', M + 300, 9, bold, MUTED, {}); text('Сума', W - M, 9, bold, MUTED, { right: true });
     y -= 6; rule(); y -= 14;
   };
 
@@ -79,9 +79,9 @@ export async function buildStatement(env, partnerId, month, todayMonth) {
   text(d.paid ? `Изплатено на ${dmy(String(d.payout.paid_at).slice(0, 10))}` : d.closed ? 'Очаква изплащане' : 'Месецът не е приключил', M + 300, 9, reg, d.paid ? BLUE : MUTED);
   y -= 30;
 
-  text('Съхранени багажи', M, 11, bold);
+  text('Съхранени чанти', M, 11, bold);
   y -= 14; tableHead();
-  if (!d.lines.length) { text('Няма съхранени багажи през този месец.', M, 10, reg, MUTED); y -= 18; }
+  if (!d.lines.length) { text('Няма съхранени чанти през този месец.', M, 10, reg, MUTED); y -= 18; }
   for (const r of d.lines) {
     if (y < 150) { newPage(); tableHead(); }
     text(dmy(r.date), M, 10, reg); text(r.ref, M + 90, 10, reg); text(String(r.bags), M + 300, 10, reg);
@@ -89,7 +89,7 @@ export async function buildStatement(env, partnerId, month, todayMonth) {
     y -= 16;
   }
   y -= 2; rule(); y -= 16;
-  text(`${d.bags} багажа × ${eur(PAY_PER_BAG_CENTS)}`, M, 10, reg);
+  text(`${d.bags} ${d.bags === 1 ? 'чанта' : 'чанти'} × ${eur(PAY_PER_BAG_CENTS)}`, M, 10, reg);
   text(eur(d.bags * PAY_PER_BAG_CENTS), W - M, 10, bold, INK, { right: true });
   y -= 22;
 
@@ -114,7 +114,7 @@ export async function buildStatement(env, partnerId, month, todayMonth) {
   y -= 14; text('Total payable', M, 9, reg, MUTED);
   y -= 34;
   const note = [
-    'Багаж се брои, след като партньорът потвърди „Bags received“. Отказаните багажи не се заплащат.',
+    'Чантите се броят, след като партньорът потвърди „Чантите са приети“. Отказаните чанти не се заплащат.',
     'Плащането се извършва по банков път в първата седмица на следващия месец.',
     'Този документ е отчет за изплащане и не е данъчен документ.',
   ];
