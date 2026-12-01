@@ -2701,6 +2701,8 @@ function setFmt(){
   fmt=new Intl.NumberFormat(LOCALE,{style:'currency',currency:'EUR'});
   var f=new Intl.DateTimeFormat(LOCALE,{weekday:'short'}),m=new Intl.DateTimeFormat(LOCALE,{month:'short'});
   DAYN=[];MON=[];for(var i=0;i<7;i++)DAYN.push(f.format(new Date(2023,0,1+i,12)));for(i=0;i<12;i++)MON.push(m.format(new Date(2023,i,1,12)));
+  /* Browsers give a bare number (12) for Bulgarian short months, so spell them out. */
+  if(/^bg/i.test(LOCALE))MON=['ян','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'];
 }
 setFmt();
 function regionName(cc,fallback){try{return new Intl.DisplayNames([LOCALE],{type:'region'}).of(cc)||fallback}catch(e){return fallback}}
