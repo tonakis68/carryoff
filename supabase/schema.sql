@@ -185,3 +185,7 @@ grant all on waitlist to service_role;
 
 -- Added later: venue (trade) name on partner applications
 alter table partner_applications add column if not exists venue text;
+
+-- Added later: where the applicant heard about CarryOff
+alter table partner_applications add column if not exists heard text;
+alter table partner_applications add column if not exists contacted text;
