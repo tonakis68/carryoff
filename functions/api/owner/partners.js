@@ -17,6 +17,9 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const cols = 'id,name,type,area,email,phone,address,contact,cap,active,paused,hours,lat,lng,descr,created_at';
   const qp = (c) => db.select(env, 'partners', { select: c, order: 'created_at.desc', limit: 300 });
   const partners = await qp(`${cols},radius,circle_lat,circle_lng`).catch(() => qp(`${cols},radius`)).catch(() => qp(cols)); // new columns may not exist yet
+  const pa = await db.select(env, 'partners', { select: 'id,photo_at', limit: 300 }).catch(() => []); // photo column may not exist yet
+  const photoAt = Object.fromEntries(pa.filter((r) => r.photo_at).map((r) => [r.id, r.photo_at]));
+  for (const r of partners) r.photo_at = photoAt[r.id] || null;
   const applications = await db.select(env, 'partner_applications', { filters: { status: eq('pending') }, order: 'created_at.desc', limit: 100 });
   // Bags in the places right now (stored) and bags booked for today, per partner.
   const today = nowInVarna().date, usage = {};
@@ -32,7 +35,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
   requireSameOrigin(request);
   needEnv(env, ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'SESSION_SECRET']);
   await requireRole(env, request, 'owner');
-  const b = await readJson(request);
+  const b = await readJson(request, 500000);
 
   if (b.action === 'set_active') {
     const done = await db.update(env, 'partners', { id: eq(String(b.id || '')) }, { active: b.active === true });
@@ -52,6 +55,14 @@ export const onRequestPost = handler(async ({ request, env }) => {
     await db.update(env, 'partner_applications', { ref: eq(String(b.ref || '')), status: eq('pending') }, { status: 'rejected' });
     return json({ ok: true });
   }
+
+  // Storefront photo: a small JPEG as a data URL (the page shrinks it first). Empty = leave as is; photoRemove = delete.
+  const photoPatch = {};
+  if (typeof b.photo === 'string' && b.photo) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(b.photo);
+    if (!m || m[1].length > 400000 || !m[1].startsWith('/9j/')) throw new HttpError(400, 'invalid_photo');
+    photoPatch.photo = m[1]; photoPatch.photo_at = String(Date.now());
+  } else if (b.photoRemove === true) { photoPatch.photo = null; photoPatch.photo_at = null; }
 
   // --- add or update ---
   const isUpdate = b.action === 'update';
@@ -97,8 +108,9 @@ export const onRequestPost = handler(async ({ request, env }) => {
     if (dup.some((p) => p.id !== current.id)) throw new HttpError(409, 'email_taken');
     const patch = { name, email, phone, address, contact: clean(b.contact, 120), type: clean(b.type, 60), area, descr: clean(b.desc, 300), cap, hours: newHours, radius, ...circle };
     if (c) { const pin = publicPin(current.id, c); Object.assign(patch, { lat: c.lat, lng: c.lng, pub_lat: pin.lat, pub_lng: pin.lng }); }
-    const done = await db.update(env, 'partners', { id: eq(current.id) }, patch).catch(async () => {
+    const done = await db.update(env, 'partners', { id: eq(current.id) }, { ...patch, ...photoPatch }).catch(async () => {
       const { radius: _r, circle_lat: _a, circle_lng: _b, ...rest } = patch; // new columns may not exist yet
+      if (Object.keys(photoPatch).length) throw new HttpError(500, 'photo_column_missing');
       return db.update(env, 'partners', { id: eq(current.id) }, rest);
     });
     return json({ ok: true, id: current.id, partner: { id: current.id, name, lat: done[0].lat, lng: done[0].lng } });
@@ -115,7 +127,10 @@ export const onRequestPost = handler(async ({ request, env }) => {
     perks: Array.isArray(b.perks) ? b.perks.map((x) => clean(x, 60)).filter(Boolean).slice(0, 6) : [],
     cap, hours, lat: c.lat, lng: c.lng, pub_lat: pin.lat, pub_lng: pin.lng, active: true, paused: false,
   };
-  const made = await db.insert(env, 'partners', { ...row, radius, ...circle }).catch(() => db.insert(env, 'partners', row)); // radius column may not exist yet
+  const made = await db.insert(env, 'partners', { ...row, radius, ...circle, ...photoPatch }).catch(() => {
+    if (Object.keys(photoPatch).length) throw new HttpError(500, 'photo_column_missing');
+    return db.insert(env, 'partners', row); // radius column may not exist yet
+  });
   if (b.appRef) await db.update(env, 'partner_applications', { ref: eq(String(b.appRef)) }, { status: 'approved' });
   let mailed = true;
   try { await sendMail(env, { to: email, ...tpl.partnerWelcome({ name, contact: clean(b.contact, 120), origin: new URL(request.url).origin }) }); } catch { mailed = false; }

@@ -17,7 +17,7 @@ export const onRequestGet = handler(async ({ request, env }) => {
   if (!b || !(okK || okE)) throw new HttpError(404, 'not_found'); // same answer whether the code exists or not
   const refunded = b.status === 'cancelled' && !!b.refunded_at; // cancelled by the customer after paying
   const paid = b.status !== 'pending_payment' && (b.status !== 'cancelled' || refunded);
-  const p = (await db.select(env, 'partners', { filters: { id: eq(b.partner_id) }, limit: 1 }))[0] || {};
+  const p = (await db.select(env, 'partners', { filters: { id: eq(b.partner_id) }, select: 'name,address,lat,lng,photo_at', limit: 1 }).catch(() => db.select(env, 'partners', { filters: { id: eq(b.partner_id) }, select: 'name,address,lat,lng', limit: 1 })))[0] || {};
   return json({
     ok: true, ref: b.ref, status: b.status, bstatus: b.status, // bstatus: the browser helper overwrites 'status' with the HTTP code
     partner: b.partner_id, name: b.customer_name, phone: b.customer_phone,
@@ -25,6 +25,6 @@ export const onRequestGet = handler(async ({ request, env }) => {
     items: { pack: b.n_pack, med: b.n_med, large: b.n_large }, totalCents: b.total_cents, tags: b.tags || [],
     refunded, canCancel: b.status === 'booked' && !!b.payment_intent && canCancelFree(b.drop_date, b.drop_time), cancelBy: cancelDeadline(b.drop_date, b.drop_time),
     k: tok, storedAt: b.stored_at, photo: b.status === 'stored' ? b.photo_data : null,
-    place: paid ? { name: p.name, address: p.address, lat: p.lat, lng: p.lng } : null,
+    place: paid ? { name: p.name, address: p.address, lat: p.lat, lng: p.lng, photo: !!p.photo_at } : null,
   });
 });

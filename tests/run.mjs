@@ -12,6 +12,7 @@ import * as logout from '../functions/api/auth/logout.js';
 import * as apply from '../functions/api/apply.js';
 import * as waitlist from '../functions/api/waitlist.js';
 import * as checkout from '../functions/api/checkout.js';
+import * as storefront from '../functions/api/storefront.js';
 import * as webhook from '../functions/api/stripe-webhook.js';
 import * as bookingApi from '../functions/api/booking.js';
 import * as cancelApi from '../functions/api/cancel.js';
@@ -624,5 +625,30 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   const owner = (await cookieHeader((await makeToken(env, 'owner', 'owner')).token, 60)).split(';')[0];
   const sm = await (await oSummary.onRequestGet({ env, request: new Request(ORIGIN + '/api/owner/summary', { headers: { cookie: owner } }) })).json();
   assert.equal(sm.waitlist.length, 1); ok('owner summary lists the waiting list');
+
+  // storefront photo
+  {
+    const get = (mod, cookie) => mod.onRequestGet({ env, request: new Request(ORIGIN + '/api/x', { headers: cookie ? { cookie } : {} }) });
+    const { tpl } = await import('../functions/_shared/mail.js');
+    const p0 = tables.partners[0], pid = p0.id;
+    const jpg = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('JFIF storefront')]).toString('base64');
+    const upd = (extra) => post(oPartners, { action: 'update', id: pid, name: p0.name, email: p0.email, cap: p0.cap || 10, area: 'near the Sea Garden', phone: '0888123456', ...extra }, owner);
+    assert.equal((await upd({ photo: 'data:image/png;base64,AAAA' })).status, 400); assert.equal((await upd({ photo: 'data:image/jpeg;base64,AAAA' })).status, 400);
+    assert.equal((await upd({ photo: jpg })).status, 200); assert.ok(tables.partners[0].photo && tables.partners[0].photo_at); ok('owner can save a storefront photo; non-JPEG data is refused');
+    const listed = await (await get(oPartners, owner)).json(); assert.ok(listed.partners.find((x) => x.id === pid).photo_at);
+    const pubj = await (await pubPartners.onRequestGet({ env, request: new Request(ORIGIN + '/api/partners') })).json(); assert.ok(!JSON.stringify(pubj).includes(tables.partners[0].photo)); ok('the photo never appears in the public list');
+    const { bookToken } = await import('../functions/_shared/booktoken.js');
+    tables.bookings.push({ ref: 'CO-PHT01', status: 'booked', partner_id: pid }, { ref: 'CO-PHT02', status: 'pending_payment', partner_id: pid });
+    const sf = (q, cookie) => storefront.onRequestGet({ env, request: new Request(ORIGIN + '/api/storefront?' + q, { headers: cookie ? { cookie } : {} }) });
+    const k1 = await bookToken(env, 'CO-PHT01'), k2 = await bookToken(env, 'CO-PHT02');
+    assert.equal((await sf('id=' + pid)).status, 401); assert.equal((await sf('ref=CO-PHT01&k=wrong')).status, 404); assert.equal((await sf(`ref=CO-PHT02&k=${k2}`)).status, 404);
+    const good1 = await sf(`ref=CO-PHT01&k=${k1}`); assert.equal(good1.status, 200); assert.equal(good1.headers.get('content-type'), 'image/jpeg'); assert.equal((await sf('id=' + pid, owner)).status, 200);
+    ok('storefront photo is served only to the owner or to a customer with a paid booking link');
+    const mail = tpl.bookingConfirmed({ ref: 'CO-PHT01', name: 'Ana', place: 'X', address: 'Y', date: '2026-12-05', dropTime: '10:00', pickTime: '18:00', bags: 1, total: '5.00', qrUrl: 'https://q', bookingUrl: 'https://b', photoUrl: 'https://carryoff.eu/api/storefront?ref=CO-PHT01&k=' + k1 });
+    assert.match(mail.html, /api\/storefront\?ref=CO-PHT01/); assert.ok(!tpl.bookingConfirmed({ ref: 'CO-PHT01', name: 'Ana', place: 'X', address: 'Y', date: '2026-12-05', dropTime: '10:00', pickTime: '18:00', bags: 1, total: '5.00', qrUrl: 'https://q', bookingUrl: 'https://b' }).html.includes('/api/storefront')); ok('confirmation email shows the photo only when the place has one');
+    assert.equal((await upd({ photoRemove: true })).status, 200); assert.equal(tables.partners[0].photo, null); assert.equal((await sf(`ref=CO-PHT01&k=${k1}`)).status, 404); ok('photo can be removed');
+    // also check the photo is on the booking lookup
+    tables.partners[0].photo = jpg.split(',')[1]; tables.partners[0].photo_at = '1';
+  }
 }
 console.log(`\n${passed} checks passed`);

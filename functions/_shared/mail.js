@@ -150,6 +150,7 @@ export const tpl = {
         `<p style="margin:0 0 4px">Your booking code:</p><p style="font-size:28px;font-weight:700;letter-spacing:3px;margin:0 0 12px">${esc(b.ref)}</p>` +
         `<p style="margin:0 0 12px"><img src="${esc(b.qrUrl)}" width="180" height="180" alt="QR code for booking ${esc(b.ref)}" style="display:block;border:1px solid #e3e8f4;border-radius:8px"></p>` +
         `<p style="margin:0 0 4px"><b>${esc(b.place)}</b><br>${esc(b.address)}</p>` +
+        (b.photoUrl ? `<p style="margin:0 0 12px"><span style="font-size:13px;color:#5b6784">This is what the place looks like:</span><br><img src="${esc(b.photoUrl)}" width="360" alt="The entrance of ${esc(b.place)}" style="display:block;max-width:100%;height:auto;border:1px solid #e3e8f4;border-radius:8px;margin-top:4px"></p>` : '') +
         `<p style="margin:0 0 12px">Drop-off: <b>${esc(b.date)} at ${esc(b.dropTime)}</b><br>Pick up the same day by <b>${esc(b.pickTime)}</b><br>Bags: ${esc(b.bags)} · Paid: EUR ${esc(b.total)}</p>` +
         `<p style="margin:0 0 12px">${dir ? btn(dir, 'Get directions') : ''}${btn(b.bookingUrl, 'View my booking')}</p>` +
         `<p style="font-size:13px;color:#5b6784;margin:0 0 8px">Keep your passport, keys, phone, cash, medication and electronics with you. Bags cannot be opened or accessed while stored.</p>` +
