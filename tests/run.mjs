@@ -647,6 +647,8 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
     const mail = tpl.bookingConfirmed({ ref: 'CO-PHT01', name: 'Ana', place: 'X', address: 'Y', date: '2026-12-05', dropTime: '10:00', pickTime: '18:00', bags: 1, total: '5.00', qrUrl: 'https://q', bookingUrl: 'https://b', photoUrl: 'https://carryoff.eu/api/storefront?ref=CO-PHT01&k=' + k1 });
     assert.match(mail.html, /api\/storefront\?ref=CO-PHT01/); assert.ok(!tpl.bookingConfirmed({ ref: 'CO-PHT01', name: 'Ana', place: 'X', address: 'Y', date: '2026-12-05', dropTime: '10:00', pickTime: '18:00', bags: 1, total: '5.00', qrUrl: 'https://q', bookingUrl: 'https://b' }).html.includes('/api/storefront')); ok('confirmation email shows the photo only when the place has one');
     assert.equal((await upd({ photoRemove: true })).status, 200); assert.equal(tables.partners[0].photo, null); assert.equal((await sf(`ref=CO-PHT01&k=${k1}`)).status, 404); ok('photo can be removed');
+    assert.equal((await upd({ eik: '12ab' })).status, 400); assert.equal((await upd({ eik: '208 765 853' })).status, 200); assert.equal(tables.partners[0].eik, '208765853');
+    assert.equal((await upd({ eik: '', eikWas: true })).status, 200); assert.equal(tables.partners[0].eik, null); ok('partner ЕИК is validated, saved and can be cleared');
     // also check the photo is on the booking lookup
     tables.partners[0].photo = jpg.split(',')[1]; tables.partners[0].photo_at = '1';
   }

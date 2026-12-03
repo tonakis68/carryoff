@@ -17,9 +17,10 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const cols = 'id,name,type,area,email,phone,address,contact,cap,active,paused,hours,lat,lng,descr,created_at';
   const qp = (c) => db.select(env, 'partners', { select: c, order: 'created_at.desc', limit: 300 });
   const partners = await qp(`${cols},radius,circle_lat,circle_lng`).catch(() => qp(`${cols},radius`)).catch(() => qp(cols)); // new columns may not exist yet
-  const pa = await db.select(env, 'partners', { select: 'id,photo_at', limit: 300 }).catch(() => []); // photo column may not exist yet
+  const pa = await db.select(env, 'partners', { select: 'id,photo_at,eik', limit: 300 }).catch(() => []); // photo column may not exist yet
   const photoAt = Object.fromEntries(pa.filter((r) => r.photo_at).map((r) => [r.id, r.photo_at]));
-  for (const r of partners) r.photo_at = photoAt[r.id] || null;
+  const eikOf = Object.fromEntries(pa.filter((r) => r.eik).map((r) => [r.id, r.eik]));
+  for (const r of partners) { r.photo_at = photoAt[r.id] || null; r.eik = eikOf[r.id] || ''; }
   const applications = await db.select(env, 'partner_applications', { filters: { status: eq('pending') }, order: 'created_at.desc', limit: 100 });
   // Bags in the places right now (stored) and bags booked for today, per partner.
   const today = nowInVarna().date, usage = {};
@@ -63,6 +64,11 @@ export const onRequestPost = handler(async ({ request, env }) => {
     if (!m || m[1].length > 400000 || !m[1].startsWith('/9j/')) throw new HttpError(400, 'invalid_photo');
     photoPatch.photo = m[1]; photoPatch.photo_at = String(Date.now());
   } else if (b.photoRemove === true) { photoPatch.photo = null; photoPatch.photo_at = null; }
+
+  const eik = String(b.eik || '').replace(/\s+/g, '');
+  if (eik && !/^\d{9,13}$/.test(eik)) throw new HttpError(400, 'invalid_eik');
+  if (eik) photoPatch.eik = eik; // stored with the photo fields: both need the newer columns
+  else if (b.action !== 'set_active' && b.id && typeof b.eik === 'string' && b.eikWas) photoPatch.eik = null;
 
   // --- add or update ---
   const isUpdate = b.action === 'update';

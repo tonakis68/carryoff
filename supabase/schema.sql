@@ -193,3 +193,6 @@ alter table partner_applications add column if not exists contacted text;
 -- Added later: storefront photo shown to customers after they pay
 alter table partners add column if not exists photo text;
 alter table partners add column if not exists photo_at text;
+
+-- Added later: company ID (ЕИК) of the partner
+alter table partners add column if not exists eik text;
