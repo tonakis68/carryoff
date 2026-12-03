@@ -33,7 +33,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
     days: hours ? hours.map((x, i) => (x ? i : -1)).filter((i) => i >= 0)
       : Array.isArray(b.days) ? [...new Set(b.days.map(Number).filter((d) => d >= 0 && d <= 6))] : [],
   };
-  if (!a.heard || !a.contacted || !/^\d{9,13}$/.test(a.eik) || !a.vat || a.reg_address.length < 4 || a.venue.length < 2 || a.name.length < 2 || a.address.length < 4 || a.contact.length < 2 || a.phone.length < 5 || !isEmail(email)
+  if (!a.heard || !a.contacted || (a.eik && !/^\d{9,13}$/.test(a.eik)) || a.venue.length < 2 || a.address.length < 4 || a.contact.length < 2 || a.phone.length < 5 || !isEmail(email)
       || !a.opens || !a.closes || a.closes <= a.opens
       || ((a.bfrom || a.bto) && !(a.bfrom && a.bto && a.bfrom < a.bto && a.bfrom > a.opens && a.bto < a.closes)) || !a.days.length || a.cap_pack + a.cap_med + a.cap_large < 1) {
     throw new HttpError(400, 'invalid');
