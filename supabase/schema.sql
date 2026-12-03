@@ -196,3 +196,5 @@ alter table partners add column if not exists photo_at text;
 
 -- Added later: company ID (ЕИК) of the partner
 alter table partners add column if not exists eik text;
+alter table partners add column if not exists kind text;
+alter table partners add column if not exists egn text;

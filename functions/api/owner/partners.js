@@ -17,10 +17,11 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const cols = 'id,name,type,area,email,phone,address,contact,cap,active,paused,hours,lat,lng,descr,created_at';
   const qp = (c) => db.select(env, 'partners', { select: c, order: 'created_at.desc', limit: 300 });
   const partners = await qp(`${cols},radius,circle_lat,circle_lng`).catch(() => qp(`${cols},radius`)).catch(() => qp(cols)); // new columns may not exist yet
-  const pa = await db.select(env, 'partners', { select: 'id,photo_at,eik', limit: 300 }).catch(() => []); // photo column may not exist yet
+  const pa = await db.select(env, 'partners', { select: 'id,photo_at,eik,kind,egn', limit: 300 }).catch(() => []); // photo column may not exist yet
   const photoAt = Object.fromEntries(pa.filter((r) => r.photo_at).map((r) => [r.id, r.photo_at]));
+  const kindOf = Object.fromEntries(pa.map((r) => [r.id, r.kind])), egnOf = Object.fromEntries(pa.map((r) => [r.id, r.egn]));
   const eikOf = Object.fromEntries(pa.filter((r) => r.eik).map((r) => [r.id, r.eik]));
-  for (const r of partners) { r.photo_at = photoAt[r.id] || null; r.eik = eikOf[r.id] || ''; }
+  for (const r of partners) { r.photo_at = photoAt[r.id] || null; r.eik = eikOf[r.id] || ''; r.kind = kindOf[r.id] || 'company'; r.egn = egnOf[r.id] || ''; }
   const applications = await db.select(env, 'partner_applications', { filters: { status: eq('pending') }, order: 'created_at.desc', limit: 100 });
   // Bags in the places right now (stored) and bags booked for today, per partner.
   const today = nowInVarna().date, usage = {};
@@ -70,6 +71,16 @@ export const onRequestPost = handler(async ({ request, env }) => {
   if (eik) photoPatch.eik = eik; // stored with the photo fields: both need the newer columns
   else if (b.action !== 'set_active' && b.id && typeof b.eik === 'string' && b.eikWas) photoPatch.eik = null;
 
+  const kind = b.kind === 'person' ? 'person' : 'company';
+  const egn = String(b.egn || '').replace(/\s+/g, '');
+  if (kind === 'person') {
+    const w = [2, 4, 8, 5, 10, 9, 7, 3, 6]; let sum = 0;
+    if (/^\d{10}$/.test(egn)) for (let i = 0; i < 9; i++) sum += w[i] * Number(egn[i]);
+    sum %= 11; if (sum === 10) sum = 0;
+    if (!/^\d{10}$/.test(egn) || sum !== Number(egn[9])) throw new HttpError(400, 'invalid_egn');
+    delete photoPatch.eik; Object.assign(photoPatch, { kind, egn, eik: b.eikWas ? null : undefined });
+    if (photoPatch.eik === undefined) delete photoPatch.eik;
+  } else if (b.kindWas === 'person' || b.egnWas) Object.assign(photoPatch, { kind, egn: null });
   // --- add or update ---
   const isUpdate = b.action === 'update';
   let current = null;

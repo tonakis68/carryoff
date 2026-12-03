@@ -649,6 +649,10 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
     assert.equal((await upd({ photoRemove: true })).status, 200); assert.equal(tables.partners[0].photo, null); assert.equal((await sf(`ref=CO-PHT01&k=${k1}`)).status, 404); ok('photo can be removed');
     assert.equal((await upd({ eik: '12ab' })).status, 400); assert.equal((await upd({ eik: '208 765 853' })).status, 200); assert.equal(tables.partners[0].eik, '208765853');
     assert.equal((await upd({ eik: '', eikWas: true })).status, 200); assert.equal(tables.partners[0].eik, null); ok('partner ЕИК is validated, saved and can be cleared');
+    assert.equal((await upd({ kind: 'person', egn: '1234567891' })).status, 400);
+    const egnOk = (() => { const d = '751010001'.split('').map(Number), w = [2, 4, 8, 5, 10, 9, 7, 3, 6]; let s = d.reduce((a, x, i) => a + x * w[i], 0) % 11; if (s === 10) s = 0; return '751010001' + s; })();
+    assert.equal((await upd({ kind: 'person', egn: egnOk })).status, 200); assert.equal(tables.partners[0].egn, egnOk); assert.equal(tables.partners[0].kind, 'person');
+    assert.equal((await upd({ kind: 'company', eik: '208765853', kindWas: 'person', egnWas: true })).status, 200); assert.equal(tables.partners[0].egn, null); assert.equal(tables.partners[0].eik, '208765853'); ok('a partner can be a person (ЕГН checked) or a company');
     // also check the photo is on the booking lookup
     tables.partners[0].photo = jpg.split(',')[1]; tables.partners[0].photo_at = '1';
   }
