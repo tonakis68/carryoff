@@ -1,3 +1,4 @@
+import { cleanRanges } from '../../_shared/off.js';
 import { db, eq } from '../../_shared/db.js';
 import { nowInVarna } from '../../_shared/pricing.js';
 import { purgeOldPhotos } from '../../_shared/retention.js';
@@ -25,7 +26,7 @@ export const onRequestGet = handler(async ({ request, env }) => {
   })).map((r) => [r.ref, r.photo_data]));
   const payouts = await db.select(env, 'payouts', { filters: { partner_id: eq(p.id) }, select: 'month,status,bags,amount_cents' });
   return json({
-    ok: true, today, partner: { id: p.id, name: p.name, paused: !!p.paused },
+    ok: true, today, partner: { id: p.id, name: p.name, paused: !!p.paused, off: cleanRanges(p.off_ranges, today) },
     bookings: rows.map((b) => ({
       ref: b.ref, name: String(b.customer_name).trim().split(/\s+/)[0], cnt: { pack: b.n_pack, med: b.n_med, large: b.n_large },
       n: b.n_pack + b.n_med + b.n_large, dDate: b.drop_date, dTime: b.drop_time, pDate: b.pick_date, pTime: b.pick_time,

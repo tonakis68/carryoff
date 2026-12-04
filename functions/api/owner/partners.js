@@ -1,5 +1,6 @@
 import { cleanHours } from '../../_shared/hours.js';
 import { nowInVarna } from '../../_shared/pricing.js';
+import { changeOff, cleanRanges } from '../../_shared/off.js';
 import { db, eq } from '../../_shared/db.js';
 import { distMeters, geocode, inVarna, parseMapsPin, publicPin } from '../../_shared/geocode.js';
 import { sendMail, tpl } from '../../_shared/mail.js';
@@ -17,11 +18,12 @@ export const onRequestGet = handler(async ({ request, env }) => {
   const cols = 'id,name,type,area,email,phone,address,contact,cap,active,paused,hours,lat,lng,descr,created_at';
   const qp = (c) => db.select(env, 'partners', { select: c, order: 'created_at.desc', limit: 300 });
   const partners = await qp(`${cols},radius,circle_lat,circle_lng`).catch(() => qp(`${cols},radius`)).catch(() => qp(cols)); // new columns may not exist yet
-  const pa = await db.select(env, 'partners', { select: 'id,photo_at,eik,kind,egn', limit: 300 }).catch(() => []); // photo column may not exist yet
+  const pa = await db.select(env, 'partners', { select: 'id,photo_at,eik,kind,egn,off_ranges', limit: 300 }).catch(() => []); // photo column may not exist yet
   const photoAt = Object.fromEntries(pa.filter((r) => r.photo_at).map((r) => [r.id, r.photo_at]));
   const kindOf = Object.fromEntries(pa.map((r) => [r.id, r.kind])), egnOf = Object.fromEntries(pa.map((r) => [r.id, r.egn]));
+  const offOf = Object.fromEntries(pa.map((r) => [r.id, r.off_ranges]));
   const eikOf = Object.fromEntries(pa.filter((r) => r.eik).map((r) => [r.id, r.eik]));
-  for (const r of partners) { r.photo_at = photoAt[r.id] || null; r.eik = eikOf[r.id] || ''; r.kind = kindOf[r.id] || 'company'; r.egn = egnOf[r.id] || ''; }
+  for (const r of partners) { r.photo_at = photoAt[r.id] || null; r.eik = eikOf[r.id] || ''; r.kind = kindOf[r.id] || 'company'; r.off = cleanRanges(offOf[r.id], nowInVarna().date); r.egn = egnOf[r.id] || ''; }
   const applications = await db.select(env, 'partner_applications', { filters: { status: eq('pending') }, order: 'created_at.desc', limit: 100 });
   // Bags in the places right now (stored) and bags booked for today, per partner.
   const today = nowInVarna().date, usage = {};
@@ -44,6 +46,8 @@ export const onRequestPost = handler(async ({ request, env }) => {
     if (!done.length) throw new HttpError(404, 'not_found');
     return json({ ok: true, active: done[0].active });
   }
+  if (b.action === 'off') return json({ ok: true, ...(await changeOff(env, String(b.id || ''), { op: b.op, from: b.from, to: b.to, i: b.i })) });
+
   if (b.action === 'delete') {
     const id = String(b.id || '');
     const used = (await db.select(env, 'bookings', { filters: { partner_id: eq(id) }, select: 'id', limit: 1 })).length

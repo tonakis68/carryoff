@@ -20,6 +20,7 @@ import * as qrApi from '../functions/api/qr.js';
 import * as pBookings from '../functions/api/partner/bookings.js';
 import * as pAction from '../functions/api/partner/action.js';
 import * as statementApi from '../functions/api/partner/statement.js';
+import * as pOff from '../functions/api/partner/off.js';
 import * as pPause from '../functions/api/partner/pause.js';
 import * as oSummary from '../functions/api/owner/summary.js';
 import * as oPayout from '../functions/api/owner/payout.js';
@@ -455,6 +456,24 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   const paused = await (await post(pPause, { paused: true }, aurora)).json(); assert.equal(paused.paused, true);
   assert.equal(tables.partners.find((x) => x.id === 'aurora').paused, true); await post(pPause, { paused: false }, aurora); ok('partner can pause and reopen new bookings');
   assert.equal((await post(pPause, { paused: true })).status, 401);
+
+  // days off
+  {
+    const day = (n) => new Date(Date.parse(nowInVarna().date + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    const off = (b, c = aurora) => post(pOff, b, c);
+    assert.equal((await off({ op: 'add', from: day(3), to: day(2) })).status, 400); assert.equal((await off({ op: 'add', from: day(-1), to: day(2) })).status, 400); assert.equal((await off({ op: 'add', from: 'x', to: 'y' })).status, 400);
+    assert.equal((await post(pOff, { op: 'add', from: day(3), to: day(4) })).status, 401);
+    const a1 = await (await off({ op: 'add', from: day(3), to: day(5) })).json(); assert.equal(a1.off.length, 1); assert.equal(a1.off[0].from, day(3));
+    const au = tables.partners.find((x) => x.id === 'aurora'); au.pub_lat ??= 43.2; au.pub_lng ??= 27.9; au.hours ??= Array(7).fill(['00:00', '24:00']);
+    const pubList = await (await pubPartners.onRequestGet({ env, request: new Request(ORIGIN + '/api/partners') })).json(); assert.deepEqual(pubList.places.find((x) => x.id === 'aurora').off, [{ from: day(3), to: day(5) }]);
+    const offBody = { partner: 'aurora', name: 'Ann Lee', email: 'ann@example.com', phone: '+359 881234567', agree: true, source: 'google', items: { pack: 0, med: 1, large: 0 }, drop: { date: day(4), time: '10:00' }, pick: { date: day(4), time: '12:00' } };
+    assert.equal((await post(checkout, offBody)).status, 409); ok('a partner can set days off; the site refuses bookings on those dates');
+    const okBody = { ...offBody, drop: { date: day(6), time: '10:00' }, pick: { date: day(6), time: '12:00' } }; assert.equal((await post(checkout, okBody)).status, 200); ok('days outside the days off can still be booked');
+    const a2 = await (await off({ op: 'del', i: 0 })).json(); assert.equal(a2.off.length, 0); assert.equal((await post(checkout, offBody)).status, 200); ok('removing a day off reopens the dates');
+    tables.bookings.push({ ref: 'CO-OFF01', status: 'booked', partner_id: 'aurora', drop_date: day(8) });
+    const a3 = await (await off({ op: 'add', from: day(7), to: day(9) })).json(); assert.equal(a3.affected, 1); ok('adding days off warns how many bookings already exist in them');
+    const ow = await post(oPartners, { action: 'off', id: 'aurora', op: 'del', i: 0 }, owner); assert.equal((await ow.json()).off.length, 0); ok('the owner can change days off too');
+  }
 
   // owner
   const month = nowInVarna().date.slice(0, 7);

@@ -198,3 +198,6 @@ alter table partners add column if not exists photo_at text;
 alter table partners add column if not exists eik text;
 alter table partners add column if not exists kind text;
 alter table partners add column if not exists egn text;
+
+-- Added later: dated days off for a location: [{"from":"2026-12-24","to":"2026-12-26"}, ...]
+alter table partners add column if not exists off_ranges jsonb default '[]'::jsonb;
