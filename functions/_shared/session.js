@@ -5,7 +5,7 @@ const COOKIE = '__Host-co_session'; // __Host- = Secure, path "/", no Domain: ca
 
 export const LIFETIME = {
   partner: 30 * 24 * 3600,   // partners stay logged in 30 days (fewer login emails)
-  owner: 8 * 3600,
+  owner: 24 * 3600,          // admin stays signed in 24 hours
   owner_pending: 10 * 60,    // between email code and authenticator code
 };
 
