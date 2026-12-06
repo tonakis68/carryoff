@@ -26,6 +26,8 @@ import * as oSummary from '../functions/api/owner/summary.js';
 import * as oPayout from '../functions/api/owner/payout.js';
 import * as oLate from '../functions/api/owner/latefee.js';
 import * as oPartners from '../functions/api/owner/partners.js';
+import * as oCodes from '../functions/api/owner/codes.js';
+import * as discountApi from '../functions/api/discount.js';
 import * as pubPartners from '../functions/api/partners.js';
 import { makeToken, cookieHeader } from '../functions/_shared/session.js';
 import { createHmac } from 'node:crypto';
@@ -39,7 +41,7 @@ const env = {
 };
 
 // ---------- fake backends ----------
-const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [], waitlist: [] };
+const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [], waitlist: [], discount_codes: [] };
 let geoResult = [{ lat: '43.2051', lon: '27.9102' }]; const geoCalls = [];
 let refundFails = false; const refunds = [];
 const outbox = [];
@@ -676,4 +678,74 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
     tables.partners[0].photo = jpg.split(',')[1]; tables.partners[0].photo_at = '1';
   }
 }
+
+// ---------- discount codes ----------
+{
+  const owner = (await cookieHeader((await makeToken(env, 'owner', 'owner')).token, 60)).split(';')[0];
+  const get = (mod, cookie) => mod.onRequestGet({ env, request: new Request(ORIGIN + '/api/x', { headers: cookie ? { cookie } : {} }) });
+  const adm = (b) => post(oCodes, b, owner);
+  assert.equal((await post(oCodes, { code: 'WELCOME10', kind: 'percent', value: 10 })).status, 401); ok('only the owner can manage discount codes');
+  assert.equal((await adm({ code: 'a', kind: 'percent', value: 10 })).status, 400);
+  assert.equal((await adm({ code: 'BIG', kind: 'percent', value: 95 })).status, 400);
+  assert.equal((await adm({ code: 'BIG', kind: 'fixed', value: 99 })).status, 400);
+  assert.equal((await adm({ code: 'BAD', kind: 'percent', value: 10, startsOn: '2026-05-02', endsOn: '2026-05-01' })).status, 400);
+  assert.equal((await adm({ code: 'welcome 10', kind: 'percent', value: 10, label: 'Door sticker' })).status, 200);
+  assert.equal(tables.discount_codes[0].code, 'WELCOME10');
+  assert.equal((await adm({ code: 'WELCOME10', kind: 'percent', value: 20 })).status, 409);
+  assert.equal((await adm({ code: 'EURO1', kind: 'fixed', value: 1, minBags: 2 })).status, 200); assert.equal(tables.discount_codes.at(-1).value, 100);
+  ok('owner can add codes (percent up to 90, fixed euro amounts); duplicates and bad values are refused');
+
+  const today = nowInVarna().date;
+  const day = new Date(Date.parse(today + 'T00:00:00Z') + 2 * 864e5).toISOString().slice(0, 10);
+  const body = (extra = {}) => ({ partner: 'aurora', name: 'Code Test', email: 'code@example.com', phone: '+359 881234567', agree: true, source: 'google', items: { pack: 0, med: 1, large: 0 }, drop: { date: day, time: '10:00' }, pick: { date: day, time: '12:00' }, ...extra });
+  const quote = (code, extra = {}) => post(discountApi, { code, items: { med: 1 }, drop: { date: day, time: '10:00' }, pick: { date: day, time: '12:00' }, ...extra });
+  let r = await quote('welcome10'); let j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.discountCents, 50); assert.equal(j.totalCents, 449); assert.equal(j.code, 'WELCOME10');
+  ok('the booking page can ask what a code takes off (4.99 - 10% = 4.49), case does not matter');
+  assert.equal((await (await quote('NOPE123')).json()).error, 'code_invalid');
+  assert.equal((await (await quote('EURO1')).json()).error, 'code_min_bags'); ok('unknown codes and the minimum number of bags are refused');
+  j = await (await quote('EURO1', { items: { med: 2 } })).json(); assert.equal(j.discountCents, 100); assert.equal(j.totalCents, 2 * 499 - 100);
+
+  r = await post(checkout, body({ code: 'welcome10' })); assert.equal(r.status, 200);
+  let bk = tables.bookings.at(-1);
+  assert.equal(bk.total_cents, 449); assert.equal(bk.code, 'WELCOME10'); assert.equal(bk.discount_cents, 50);
+  assert.equal(stripeCalls.at(-1)['line_items[0][price_data][unit_amount]'], '449'); assert.equal(stripeCalls.at(-1)['metadata[code]'], 'WELCOME10');
+  ok('checkout charges the discounted price and saves the code and the discount');
+  r = await post(checkout, body({ code: 'welcome10', total: 1, price: 1 })); assert.equal(tables.bookings.at(-1).total_cents, 449); ok('a price sent by the browser is ignored');
+  assert.equal((await post(checkout, body({ code: 'NOPE123' }))).status, 400); ok('checkout refuses an invalid code instead of charging full price');
+
+  // a code can never push a booking under Stripe's 0.50 minimum
+  tables.discount_codes.push({ code: 'HUGE', kind: 'fixed', value: 5000, active: true, one_per_email: false });
+  j = await (await quote('HUGE', { items: { pack: 1 } })).json(); assert.equal(j.totalCents, 50); ok('a discount never takes a booking below 0.50 euro');
+
+  // limits
+  tables.discount_codes.push({ code: 'ONCE', kind: 'percent', value: 50, active: true, max_uses: 1, one_per_email: false });
+  assert.equal((await quote('ONCE')).status, 200);
+  tables.bookings.push({ id: idc++, ref: 'CO-USE01', code: 'ONCE', status: 'booked', customer_email: 'x@example.com', discount_cents: 200 });
+  assert.equal((await (await quote('ONCE')).json()).error, 'code_used_up'); ok('a code with a limit stops working when it is used up');
+  tables.bookings.push({ id: idc++, ref: 'CO-USE02', code: 'ONCE2', status: 'cancelled', customer_email: 'x@example.com' });
+  tables.discount_codes.push({ code: 'ONCE2', kind: 'percent', value: 50, active: true, max_uses: 1 });
+  assert.equal((await quote('ONCE2')).status, 200); ok('cancelled bookings do not use up a code');
+  tables.discount_codes.push({ code: 'PERSON', kind: 'percent', value: 10, active: true, one_per_email: true });
+  tables.bookings.push({ id: idc++, ref: 'CO-USE03', code: 'PERSON', status: 'stored', customer_email: 'code@example.com' });
+  assert.equal((await post(checkout, body({ code: 'PERSON' }))).status, 400); assert.equal((await post(checkout, body({ code: 'PERSON', email: 'other@example.com' }))).status, 200); ok('one use per email is enforced at checkout');
+  tables.discount_codes.push({ code: 'FUTURE', kind: 'percent', value: 10, active: true, starts_on: '2999-01-01' }, { code: 'PAST', kind: 'percent', value: 10, active: true, ends_on: '2000-01-01' });
+  assert.equal((await (await quote('FUTURE')).json()).error, 'code_expired'); assert.equal((await (await quote('PAST')).json()).error, 'code_expired'); ok('codes outside their dates are refused');
+
+  assert.equal((await adm({ code: 'WELCOME10', action: 'toggle', active: false })).status, 200);
+  assert.equal((await (await quote('WELCOME10')).json()).error, 'code_invalid'); ok('a switched-off code stops working');
+  await adm({ code: 'WELCOME10', action: 'toggle', active: true });
+
+  // admin list with usage
+  tables.bookings.push({ id: idc++, ref: 'CO-USE04', code: 'WELCOME10', status: 'returned', customer_email: 'y@example.com', discount_cents: 50 });
+  j = await (await get(oCodes, owner)).json(); const w = j.codes.find((c) => c.code === 'WELCOME10');
+  assert.equal(w.uses, 1); assert.equal(w.givenCents, 50); assert.equal(w.label, 'Door sticker'); ok('owner list shows each code with its uses and the discount given');
+  assert.equal((await adm({ code: 'EURO1', action: 'delete' })).status, 200); assert.ok(!tables.discount_codes.some((c) => c.code === 'EURO1')); ok('owner can delete a code');
+
+  // late fee is based on the full price
+  const lb = { id: idc++, ref: 'CO-LATE9', partner_id: 'aurora', customer_name: 'Late', customer_email: 'late@example.com', status: 'stored', total_cents: 449, discount_cents: 50, payment_intent: 'pi_l' };
+  tables.bookings.push(lb);
+  j = await (await post(oLate, { ref: 'CO-LATE9' }, owner)).json(); assert.equal(j.preview.feeCents, 499 * 3); ok('the late fee is 3x the full price, not the discounted one');
+}
+
 console.log(`\n${passed} checks passed`);

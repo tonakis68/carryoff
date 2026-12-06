@@ -3,6 +3,7 @@ import { isOff } from '../_shared/off.js';
 import { db, eq } from '../_shared/db.js';
 import { bookToken } from '../_shared/booktoken.js';
 import { LONG_AFTER_MIN, minOf, nowInVarna, priceCents, validDate, validTime } from '../_shared/pricing.js';
+import { checkCode } from '../_shared/discount.js';
 import { createCheckout } from '../_shared/stripe.js';
 import { HttpError, cleanSource, handler, isEmail, json, needEnv, normEmail, randRef, readJson, requireSameOrigin } from '../_shared/util.js';
 
@@ -53,7 +54,12 @@ export const onRequestPost = handler(async ({ request, env }) => {
   });
   if (recent.length >= 6) throw new HttpError(429, 'rate_limited');
 
-  const total = priceCents(items, dur);
+  const full = priceCents(items, dur);
+  let total = full, code = '', discount = 0;
+  if (b.code) { // a discount code: the server works out the new price, the browser's number is never used
+    const r = await checkCode(env, b.code, { bags, totalCents: full, email });
+    code = r.code; discount = r.discountCents; total = full - discount;
+  }
   const origin = new URL(request.url).origin;
   let ref, row;
   for (let i = 0; i < 3 && !row; i++) {
@@ -63,6 +69,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
         ref, partner_id: partner.id, customer_name: name, customer_email: email, customer_phone: phone,
         drop_date: drop.date, drop_time: drop.time, pick_date: pick.date, pick_time: pick.time,
         n_pack: items.pack, n_med: items.med, n_large: items.large, total_cents: total, status: 'pending_payment',
+        ...(code ? { code, discount_cents: discount } : {}),
       };
       const source = cleanSource(b.source);
       try { [row] = await db.insert(env, 'bookings', source ? { ...rec, source } : rec); }
@@ -75,7 +82,8 @@ export const onRequestPost = handler(async ({ request, env }) => {
     session = await createCheckout(env, {
       ref, email, cents: total,
       name: `Luggage storage in Varna · ${bags} ${bags === 1 ? 'bag' : 'bags'} · ${drop.date}`,
-      description: `CarryOff booking ${ref}`,
+      description: `CarryOff booking ${ref}${code ? ' · code ' + code : ''}`,
+      meta: code ? { code } : {},
       successUrl: `${origin}/?paid=${ref}&k=${k}`,
       cancelUrl: `${origin}/?cancelled=${ref}`,
     });

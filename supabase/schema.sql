@@ -201,3 +201,23 @@ alter table partners add column if not exists egn text;
 
 -- Added later: dated days off for a location: [{"from":"2026-12-24","to":"2026-12-26"}, ...]
 alter table partners add column if not exists off_ranges jsonb default '[]'::jsonb;
+
+-- Added later: discount codes (percent off, or a fixed euro amount off, in euro cents)
+create table if not exists discount_codes (
+  code text primary key,
+  kind text not null check (kind in ('percent', 'fixed')),
+  value integer not null check (value > 0),
+  label text,
+  active boolean not null default true,
+  starts_on date,
+  ends_on date,
+  max_uses integer,
+  one_per_email boolean not null default false,
+  min_bags integer,
+  created_at timestamptz not null default now()
+);
+alter table discount_codes enable row level security;
+revoke all on discount_codes from anon, authenticated;
+grant all on discount_codes to service_role;
+alter table bookings add column if not exists code text;
+alter table bookings add column if not exists discount_cents integer not null default 0;

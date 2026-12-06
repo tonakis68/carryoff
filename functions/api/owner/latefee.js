@@ -31,7 +31,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
     await db.update(env, 'late_fees', { ref: eq(ref), partner_paid_at: 'is.null' }, { partner_paid_at: new Date().toISOString() });
     return json({ ok: true });
   }
-  const fee = lateFee(bk.total_cents);
+  const fee = lateFee(bk.total_cents + (bk.discount_cents || 0)); // based on the full price, not the discounted one
   const prev = (await db.select(env, 'late_fees', { filters: { ref: eq(ref) }, limit: 1 }))[0];
   if (prev && prev.status === 'paid') throw new HttpError(409, 'already_paid');
   const info = { ref, name: bk.customer_name, email: bk.customer_email, feeCents: fee.cents, partnerCents: fee.partnerCents, resend: !!prev };
