@@ -33,7 +33,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
   // Only the first delivery flips the status, so a repeated webhook never sends a second email.
   const flipped = await db.update(env, 'bookings', { ref: eq(ref), status: eq('pending_payment') }, { status: 'booked', paid_at: new Date().toISOString(), ...(typeof s.payment_intent === 'string' ? { payment_intent: s.payment_intent } : {}) });
   if (flipped.length) {
-    const partner = (await db.select(env, 'partners', { filters: { id: eq(booking.partner_id) }, select: 'name,address,lat,lng,photo_at', limit: 1 }).catch(() => db.select(env, 'partners', { filters: { id: eq(booking.partner_id) }, select: 'name,address,lat,lng', limit: 1 })))[0] || {};
+    const partner = (await db.select(env, 'partners', { filters: { id: eq(booking.partner_id) }, select: 'name,address,lat,lng,photo_at,email', limit: 1 }).catch(() => db.select(env, 'partners', { filters: { id: eq(booking.partner_id) }, select: 'name,address,lat,lng,email', limit: 1 })))[0] || {};
     const origin = new URL(request.url).origin;
     const k = await bookToken(env, ref);
     await sendMail(env, { to: booking.customer_email, ...tpl.bookingConfirmed({
@@ -43,6 +43,10 @@ export const onRequestPost = handler(async ({ request, env }) => {
       photoUrl: partner.photo_at ? `${origin}/api/storefront?ref=${ref}&k=${k}` : '',
       qrUrl: `${origin}/api/qr?ref=${ref}&k=${k}`, bookingUrl: `${origin}/?paid=${ref}&k=${k}`,
     }) });
+    // Heads-up emails. sendMail never throws, so a failure here cannot undo the booking.
+    const nb = { ref, name: booking.customer_name, place: partner.name || '', partner: partner.name || booking.partner_id, date: booking.drop_date, dropTime: booking.drop_time, pickTime: booking.pick_time, bags: booking.n_pack + booking.n_med + booking.n_large, total: (booking.total_cents / 100).toFixed(2) };
+    if (partner.email) await sendMail(env, { to: partner.email, ...tpl.partnerNewBooking(nb) });
+    if (env.OWNER_EMAIL) await sendMail(env, { to: env.OWNER_EMAIL, ...tpl.ownerNewBooking(nb) });
   }
   return json({ ok: true });
 });

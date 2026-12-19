@@ -347,10 +347,13 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
 
   body = evt('checkout.session.completed');
   assert.equal((await hook(body, sign(body))).status, 200);
-  assert.equal(tables.bookings.find((x) => x.ref === ref).status, 'booked'); assert.equal(outbox.length, 1);
+  assert.equal(tables.bookings.find((x) => x.ref === ref).status, 'booked'); assert.equal(outbox.length, 3);
   const mail = outbox[0]; assert.equal(mail.to[0], 'ann@example.com');
   assert.match(mail.html, /api\/qr\?ref=CO-[A-Z0-9]{5}&amp;k=/); assert.match(mail.html, /google\.com\/maps\/dir\/\?api=1&amp;destination=43\.2,27\.9/); assert.match(mail.html, /Sample address 1/);
-  await hook(body, sign(body)); assert.equal(outbox.length, 1); ok('payment confirmed: booked, one email with QR, address and directions; repeat delivery sends nothing more');
+  await hook(body, sign(body)); assert.equal(outbox.length, 3); ok('payment confirmed: booked, one email with QR, address and directions; repeat delivery sends nothing more');
+  const pmail = outbox[1], omail = outbox[2];
+  assert.match(pmail.subject, /Нова резервация CO-/); assert.ok(pmail.text.includes('Ann') && !pmail.text.includes('ann@example.com') && !pmail.html.includes('ann@example.com')); assert.match(omail.subject, /New booking CO-.*EUR/); assert.equal(omail.to[0], env.OWNER_EMAIL);
+  ok('a paid booking also emails the partner (first name only, no customer contact) and the owner, once');
 
   // lookup
   const bkr = tables.bookings.find((x) => x.ref === ref);

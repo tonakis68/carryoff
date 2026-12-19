@@ -159,6 +159,28 @@ export const tpl = {
         `<p style="font-size:13px;color:#5b6784;margin:0">You agreed to our <a href="https://carryoff.eu/terms" style="color:#1d4ed8">Terms and Conditions</a> when you booked.</p>`),
     };
   },
+  // Sent to the partner when a customer has paid: a heads-up, not a replacement for the dashboard.
+  partnerNewBooking: (b = {}) => {
+    const n = Number(b.bags) || 0;
+    const bagsBg = n === 1 ? '1 багаж' : `${n} багажа`;
+    return {
+      kind: 'partner_new_booking',
+      subject: `Нова резервация ${b.ref}: ${bagsBg}, ${b.date}`,
+      text: `Нова резервация за ${b.place || 'вашия обект'}.\n\nКод: ${b.ref}\nКлиент: ${first(b.name) || '—'}\nДата: ${b.date}\nПристигане: около ${b.dropTime}, вземане до ${b.pickTime}\nБагаж: ${bagsBg}\n\nОтворете резервацията в партньорския си профил (carryoff.eu, „За партньори“), когато клиентът дойде. При проблем: 0886 822 753.`,
+      html: wrap('Нова резервация',
+        `<p style="margin:0 0 12px">Нова резервация за <b>${esc(b.place || 'вашия обект')}</b>.</p>` +
+        `<p style="margin:0 0 12px">Код: <b style="font-size:20px;letter-spacing:2px">${esc(b.ref)}</b><br>Клиент: ${esc(first(b.name) || '—')}<br>Дата: <b>${esc(b.date)}</b><br>Пристигане: около <b>${esc(b.dropTime)}</b>, вземане до <b>${esc(b.pickTime)}</b><br>Багаж: <b>${esc(bagsBg)}</b></p>` +
+        `<p style="margin:0 0 12px">Когато клиентът дойде, отворете резервацията в партньорския си профил на <a href="https://carryoff.eu" style="color:#1d4ed8">carryoff.eu</a> („За партньори“).</p>` +
+        `<p style="font-size:13px;color:#5b6784;margin:0">При проблем: 0886 822 753.</p>`),
+    };
+  },
+  // Sent to the owner on every paid booking.
+  ownerNewBooking: (b = {}) => ({
+    kind: 'owner_new_booking',
+    subject: `New booking ${b.ref}: ${b.partner}, ${b.bags} ${Number(b.bags) === 1 ? 'bag' : 'bags'}, EUR ${b.total}`,
+    text: `New paid booking ${b.ref} at ${b.partner}.\nDate: ${b.date}, ${b.dropTime} to ${b.pickTime}\nBags: ${b.bags}\nPaid: EUR ${b.total}\nCustomer: ${first(b.name) || '-'}`,
+    html: wrap('New booking', `<p>New paid booking <b>${esc(b.ref || '')}</b> at <b>${esc(b.partner || '')}</b>.</p><p>Date: ${esc(b.date || '')}, ${esc(b.dropTime || '')} to ${esc(b.pickTime || '')}<br>Bags: ${esc(b.bags)}<br>Paid: EUR ${esc(b.total || '')}<br>Customer: ${esc(first(b.name) || '-')}</p>`),
+  }),
   bagsReceived: (b) => {
     const label = b.tagCount === 1 ? 'Tag number' : 'Tag numbers';
     return {
