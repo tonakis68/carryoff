@@ -35,7 +35,17 @@ function qs({ filters = {}, order, limit, select = '*' } = {}) {
   return p.toString();
 }
 
+// Row count without downloading rows (PostgREST sends it in the content-range header).
+async function count(env, table, filters = {}) {
+  const base = env.SUPABASE_URL.replace(/\/+$/, '');
+  const res = await fetch(`${base}/rest/v1/${table}?${qs({ filters, select: 'id', limit: 1 })}`, { method: 'GET', headers: headers(env, { prefer: 'count=exact' }) });
+  if (!res.ok) throw new HttpError(502, 'db_error');
+  const m = /\/(\d+)$/.exec(res.headers.get('content-range') || '');
+  return m ? Number(m[1]) : 0;
+}
+
 export const db = {
+  count,
   select: (env, table, opts) => call(env, 'GET', `${table}?${qs(opts)}`),
   insert: (env, table, row) => call(env, 'POST', table, row, { prefer: 'return=representation' }),
   update: (env, table, filters, patch) =>

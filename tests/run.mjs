@@ -85,6 +85,7 @@ globalThis.fetch = async (url, init = {}) => {
   const filters = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'on_conflict', 'and'].includes(k));
   const ands = (u.searchParams.get('and') || '').replace(/^\(|\)$/g, '').split(',').filter(Boolean).map((x) => { const [c, o, ...v] = x.split('.'); return [c, `${o}.${v.join('.')}`]; });
   let rows = t.filter((r) => [...filters, ...ands].every(([k, v]) => matches(r, k, v)));
+  if (init.method === 'GET' && /count=exact/.test(init.headers.prefer || '')) return new Response('[]', { headers: { 'content-range': `0-0/${rows.length}` } });
   if (init.method === 'GET') {
     if (u.searchParams.get('order')) { const [c, d] = u.searchParams.get('order').split('.'); rows = [...rows].sort((a, b) => (a[c] < b[c] ? -1 : 1) * (d === 'desc' ? -1 : 1)); }
     if (u.searchParams.get('limit')) rows = rows.slice(0, +u.searchParams.get('limit'));
@@ -271,7 +272,16 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   tables.login_codes.length = 0; await post(partnerSend, { email: 'mosaic@example.com' });
   assert.equal(outbox.filter((m) => /daily emails used/.test(m.subject)).length, 1); ok('owner warned once at 80 emails in a day');
 
-  for (let i = 0; i < 25; i++) tables.email_log.push({ id: 2000 + i, to_email: 'x@x', kind: 'login_code', status: 'sent', created_at: new Date().toISOString() });
+  // monthly warning: 2,400 emails this month, first email of a fresh day -> one warning, then never again that month
+  tables.email_log.length = 0; tables.login_codes.length = 0; outbox.length = 0;
+  for (let i = 0; i < 2400; i++) tables.email_log.push({ id: 5000 + i, to_email: 'x@x', kind: 'login_code', status: 'sent', created_at: new Date(Date.now() - 36 * 3600e3 > Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1) ? Date.now() - 36 * 3600e3 : Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1) + 1000).toISOString() });
+  await post(partnerSend, { email: 'mosaic@example.com' });
+  assert.equal(outbox.filter((m) => /monthly emails used/.test(m.subject)).length, 1);
+  tables.login_codes.length = 0; tables.email_log = tables.email_log.filter((x) => new Date(x.created_at).getTime() < Date.now() - 3600e3 || x.kind === 'monthly_warning'); outbox.length = 0;
+  await post(partnerSend, { email: 'mosaic@example.com' });
+  assert.equal(outbox.filter((m) => /monthly emails used/.test(m.subject)).length, 0); ok('owner warned once a month at 2,400 emails');
+  tables.email_log.length = 0; tables.login_codes.length = 0; outbox.length = 0;
+  for (let i = 0; i < 100; i++) tables.email_log.push({ id: 2000 + i, to_email: 'x@x', kind: 'login_code', status: 'sent', created_at: new Date().toISOString() });
   const n0 = outbox.length; tables.login_codes.length = 0; await post(partnerSend, { email: 'mosaic@example.com' });
   assert.equal(outbox.length, n0); assert.equal(tables.email_log.at(-1).status, 'blocked'); ok('sending stops cleanly at the 100/day limit');
 }

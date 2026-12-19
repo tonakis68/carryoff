@@ -5,6 +5,8 @@ import { esc } from './util.js';
 
 const RESEND_DAILY_LIMIT = 100;   // Resend free plan
 const WARN_AT = 80;               // warn the owner at this many emails in one UTC day
+const RESEND_MONTHLY_LIMIT = 3000; // Resend free plan
+const MONTH_WARN_AT = 2400;       // warn the owner once a month at this many emails (80%)
 
 const FROM = (env) => env.MAIL_FROM || 'CarryOff <no-reply@carryoff.eu>';
 const REPLY_TO = (env) => env.MAIL_REPLY_TO || 'hello@carryoff.eu';
@@ -53,6 +55,26 @@ export async function sendMail(env, { to, subject, html, text, kind, attachments
     }
     await resend(env, { to, subject, html, text, attachments });
     await log(env, to, kind, 'sent');
+    // Monthly check, once a day (on the first email of the UTC day): warn once per month at 80% of the free plan.
+    if (rows.length === 0 && env.OWNER_EMAIL && kind !== 'monthly_warning' && kind !== 'limit_warning') {
+      try {
+        const m0 = new Date(); m0.setUTCDate(1); m0.setUTCHours(0, 0, 0, 0);
+        const since = { status: eq('sent'), created_at: `gte.${m0.toISOString()}` };
+        const n = await db.count(env, 'email_log', since);
+        const warned = await db.select(env, 'email_log', { filters: { ...since, kind: eq('monthly_warning') }, select: 'id', limit: 1 });
+        if (n >= MONTH_WARN_AT && !warned.length) {
+          await resend(env, {
+            to: env.OWNER_EMAIL,
+            subject: `CarryOff: ${n} of ${RESEND_MONTHLY_LIMIT} monthly emails used`,
+            text: `CarryOff has sent ${n} emails this month. The free Resend plan stops at ${RESEND_MONTHLY_LIMIT} per month. Upgrade to Pro ($20 a month, 50,000 emails, no daily limit) at resend.com before then.`,
+            html: `<p>CarryOff has sent <b>${n}</b> emails this month. The free Resend plan stops at <b>${RESEND_MONTHLY_LIMIT}</b> per month.</p><p>Upgrade to Pro ($20 a month, 50,000 emails, no daily limit) at resend.com before then.</p>`,
+          });
+          await log(env, env.OWNER_EMAIL, 'monthly_warning', 'sent');
+        }
+      } catch (e) {
+        console.error('monthly warning failed', e && e.message);
+      }
+    }
     // One warning per day when we get close to the free-plan limit.
     if (rows.length + 1 >= WARN_AT && env.OWNER_EMAIL && !rows.some((r) => r.kind === 'limit_warning') && kind !== 'limit_warning') {
       const n = rows.length + 1;
