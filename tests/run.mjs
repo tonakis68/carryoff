@@ -22,6 +22,9 @@ import * as pAction from '../functions/api/partner/action.js';
 import * as statementApi from '../functions/api/partner/statement.js';
 import * as pOff from '../functions/api/partner/off.js';
 import * as pPause from '../functions/api/partner/pause.js';
+import * as pStaff from '../functions/api/partner/staff.js';
+import * as staffJoin from '../functions/api/auth/staff/join.js';
+import { bookToken, pickupPin } from '../functions/_shared/booktoken.js';
 import * as oSummary from '../functions/api/owner/summary.js';
 import * as oPayout from '../functions/api/owner/payout.js';
 import * as oLate from '../functions/api/owner/latefee.js';
@@ -41,7 +44,7 @@ const env = {
 };
 
 // ---------- fake backends ----------
-const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [], waitlist: [], discount_codes: [] };
+const tables = { partners: [], partner_applications: [], login_codes: [], owner_settings: [], email_log: [], bookings: [], payouts: [], late_fees: [], waitlist: [], discount_codes: [], partner_staff: [] };
 let geoResult = [{ lat: '43.2051', lon: '27.9102' }]; const geoCalls = [];
 let refundFails = false; const refunds = [];
 const outbox = [];
@@ -759,6 +762,68 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   const lb = { id: idc++, ref: 'CO-LATE9', partner_id: 'aurora', customer_name: 'Late', customer_email: 'late@example.com', status: 'stored', total_cents: 449, discount_cents: 50, payment_intent: 'pi_l' };
   tables.bookings.push(lb);
   j = await (await post(oLate, { ref: 'CO-LATE9' }, owner)).json(); assert.equal(j.preview.feeCents, 499 * 3); ok('the late fee is 3x the full price, not the discounted one');
+}
+
+// ---------- pickup check and staff access ----------
+{
+  const today = nowInVarna().date, photo = 'data:image/jpeg;base64,' + 'A'.repeat(200);
+  const shop = { id: 'pickshop', name: 'Pick Shop', email: 'pick@example.com', active: true, contact: 'Никола Петров' }, other = { id: 'othershop', name: 'Other', email: 'other@example.com', active: true };
+  tables.partners.push(shop, other);
+  const cookie = async (role, id) => cookieHeader((await makeToken(env, role, id)).token, 100).split(';')[0];
+  const nik = await cookie('partner', 'pickshop'), oth = await cookie('partner', 'othershop');
+  const mk = (ref, x = {}) => { const b = { id: idc++, ref, partner_id: 'pickshop', customer_name: 'Sophie Laurent', customer_email: 's@example.com', customer_phone: '1', drop_date: today, drop_time: '09:00', pick_date: today, pick_time: '15:00', n_pack: 1, n_med: 0, n_large: 0, total_cents: 500, status: 'stored', tags: ['101'], photo_data: photo, payment_intent: 'pi_' + ref, pin_fails: 0, created_at: new Date().toISOString(), ...x }; tables.bookings.push(b); return b; };
+  const act = async (c, body) => { const r = await post(pAction, body, c); return { code: r.status, ...(await r.json()) }; };
+  const list = async (c) => (await pBookings.onRequestGet({ env, request: new Request(ORIGIN + '/api/partner/bookings', { headers: { cookie: c } }) })).json();
+
+  const N = mk('CO-PCKA2', { status: 'booked', tags: [] }); outbox.length = 0;
+  let r = await act(nik, { ref: N.ref, action: 'checkin', tags: ['101'], photo });
+  const pin = await pickupPin(env, N.ref), k = await bookToken(env, N.ref);
+  assert.match(pin, /^\d{4}$/); assert.equal(N.stored_by, 'Никола'); assert.equal(r.by, 'Никола');
+  assert.ok(outbox.at(-1).html.includes(pin) && outbox.at(-1).text.includes(pin)); ok('bags received: the customer gets a pickup PIN and the booking records who accepted');
+  assert.ok(!JSON.stringify(r).includes(pin) && !JSON.stringify(await list(nik)).includes(pin) && !JSON.stringify(await list(nik)).includes(k)); ok('the partner is never sent the PIN or the QR secret');
+  let c = await (await bookingApi.onRequestGet({ env, request: new Request(`${ORIGIN}/api/booking?ref=${N.ref}&k=${k}`) })).json(); assert.equal(c.pin, pin); ok('the customer sees the PIN on their booking page while the bags are stored');
+
+  r = await act(nik, { ref: N.ref, action: 'return' }); assert.equal(r.code, 403); assert.equal(r.error, 'proof_needed'); assert.equal(N.status, 'stored'); ok('bags cannot be returned without a code');
+  r = await act(nik, { ref: N.ref, action: 'return', proof: { k: 'x'.repeat(24) } }); assert.equal(r.error, 'wrong_qr'); r = await act(nik, { ref: N.ref, action: 'verify', proof: { k: await bookToken(env, 'CO-ZZZZ9') } }); assert.equal(r.error, 'wrong_qr'); assert.equal(N.status, 'stored'); ok('a QR code of another booking is refused');
+  assert.equal((await act(oth, { ref: N.ref, action: 'verify', proof: { k } })).code, 404); assert.equal((await act(oth, { ref: N.ref, action: 'fullname' })).code, 404); ok('another partner cannot check the code or see the name');
+  r = await act(nik, { ref: N.ref, action: 'verify', proof: { k } }); assert.equal(r.how, 'qr'); assert.equal(N.status, 'stored');
+  r = await act(nik, { ref: N.ref, action: 'return', proof: { k } }); assert.equal(r.code, 200); assert.equal(N.status, 'returned'); assert.equal(N.return_proof, 'qr'); assert.equal(N.returned_by, 'Никола'); ok('the right QR code unlocks the bags and is recorded');
+
+  const P = mk('CO-PCKB3'), good = await pickupPin(env, P.ref), bad = good === '0000' ? '1111' : '0000';
+  for (let i = 0; i < 4; i++) assert.equal((await act(nik, { ref: P.ref, action: 'verify', proof: { pin: bad } })).error, 'wrong_pin');
+  assert.equal((await act(nik, { ref: P.ref, action: 'verify', proof: { pin: bad } })).error, 'pin_locked');
+  assert.equal((await act(nik, { ref: P.ref, action: 'return', proof: { pin: good } })).error, 'pin_locked'); assert.equal(P.status, 'stored'); ok('after 5 wrong PINs the PIN is locked, even the right one');
+  const Q = mk('CO-PCKC4', { pin_fails: 3 }); r = await act(nik, { ref: Q.ref, action: 'verify', proof: { pin: await pickupPin(env, Q.ref) } }); assert.equal(r.how, 'pin'); assert.equal(Q.pin_fails, 0);
+  r = await act(nik, { ref: Q.ref, action: 'return', proof: { pin: await pickupPin(env, Q.ref) } }); assert.equal(Q.return_proof, 'pin'); ok('the right PIN unlocks the bags');
+  outbox.length = 0; r = await act(nik, { ref: P.ref, action: 'fullname' }); assert.equal(r.fullName, 'Sophie Laurent');
+  r = await act(nik, { ref: P.ref, action: 'return', proof: { id: true } }); assert.equal(P.return_proof, 'id');
+  const note = outbox.find((m) => /without a code/.test(m.subject)); assert.ok(note && JSON.stringify(note.to).toLowerCase().includes('owner@example.com') && note.text.includes('Никола') && !note.text.includes('Laurent')); ok('returned on photo ID: allowed, recorded, and the owner is told');
+  const L = mk('CO-PCKD5'); delete L.pin_fails; assert.equal((await act(nik, { ref: L.ref, action: 'return' })).code, 200); ok('before the database script is run, hand-back works as before');
+
+  // staff
+  const st = async (cc, body) => { const x = await post(pStaff, body, cc); return { code: x.status, ...(await x.json()) }; };
+  assert.equal((await post(pStaff, { op: 'add', name: 'Ivan' })).status, 401); assert.equal((await st(nik, { op: 'add', name: 'x' })).error, 'bad_name');
+  const inv = await st(nik, { op: 'add', name: '  Иван   Иванов ' }); assert.equal(inv.name, 'Иван Иванов'); assert.match(inv.qr, /^data:image\/png;base64,/);
+  const tok = inv.link.split('#staff=')[1]; assert.match(tok, /^[\w-]{24}$/); assert.ok(!JSON.stringify(tables.partner_staff).includes(tok)); ok('partner adds staff: one-time link, stored only as a hash');
+  const join = (b) => post(staffJoin, b);
+  r = await (await join({ token: tok, peek: true })).json(); assert.equal(r.partner.name, 'Pick Shop'); assert.equal(tables.partner_staff[0].joined_at, undefined);
+  const jr = await join({ token: tok }); assert.equal(jr.status, 200); const ivan = cookieOf(jr);
+  assert.equal((await join({ token: tok })).status, 404); assert.equal((await join({ token: 'A'.repeat(24) })).status, 404); ok('the link signs in one phone, once');
+  const me2 = await getMe(ivan), mj = await me2.json(); assert.equal(mj.role, 'partner'); assert.equal(mj.staff.name, 'Иван Иванов'); assert.ok(cookieOf(me2)); ok('staff stay signed in (the login is renewed on each visit)');
+  const S = mk('CO-PCKE6', { status: 'booked', tags: [] }), sl = await list(ivan);
+  assert.ok(sl.bookings.some((x) => x.ref === S.ref)); assert.equal(sl.team, null); assert.deepEqual(sl.payouts, []); assert.ok(sl.bookings.every((x) => !x.totalCents)); assert.equal(sl.staff.name, 'Иван Иванов'); ok('staff see the bookings but no money and no staff list');
+  assert.equal((await act(ivan, { ref: S.ref, action: 'checkin', tags: ['102'], photo })).code, 200); assert.equal(S.stored_by, 'Иван Иванов');
+  assert.equal((await act(ivan, { ref: S.ref, action: 'return', proof: { k: await bookToken(env, S.ref) } })).code, 200); assert.equal(S.returned_by, 'Иван Иванов'); ok('staff accept and return bags, recorded under their name');
+  const X = mk('CO-PCKF7', { partner_id: 'othershop' }); assert.equal((await act(ivan, { ref: X.ref, action: 'return', proof: { id: true } })).code, 404); ok('staff cannot touch another place');
+  assert.equal((await post(pPause, { paused: true }, ivan)).status, 401); assert.equal((await post(pOff, { op: 'add', from: today, to: today }, ivan)).status, 401); assert.equal((await st(ivan, { op: 'add', name: 'Eve' })).code, 403);
+  assert.equal((await statementApi.onRequestGet({ env, request: new Request(ORIGIN + '/x?month=2026-11', { headers: { cookie: ivan } }) })).status, 401);
+  assert.equal((await oSummary.onRequestGet({ env, request: new Request(ORIGIN + '/x', { headers: { cookie: ivan } }) })).status, 401); ok('staff cannot pause, set days off, add staff, download statements or open admin');
+  const team = (await list(nik)).team; assert.equal(team.length, 1); assert.equal(team[0].joined, true); assert.ok(!JSON.stringify(team).includes('hash'));
+  assert.equal((await st(oth, { op: 'remove', id: team[0].id })).code, 404); assert.equal((await st(nik, { op: 'remove', id: team[0].id })).code, 200);
+  assert.equal((await act(ivan, { ref: S.ref, action: 'refuse' })).code, 401); assert.equal((await (await getMe(ivan)).json()).role, null); ok('removing staff cuts their phone off at once; another partner cannot remove them');
+  const old = await st(nik, { op: 'add', name: 'Late' }); tables.partner_staff.at(-1).invite_expires = new Date(Date.now() - 1000).toISOString(); assert.equal((await join({ token: old.link.split('#staff=')[1] })).status, 404); ok('an expired link does not work');
+  const g = await st(nik, { op: 'add', name: 'Gina' }); const gina = cookieOf(await join({ token: g.link.split('#staff=')[1] })); shop.active = false;
+  assert.equal((await act(gina, { ref: S.ref, action: 'refuse' })).code, 401); assert.equal((await act(nik, { ref: S.ref, action: 'refuse' })).code, 401); shop.active = true; ok('switching a partner off stops the partner and all their staff at once');
 }
 
 console.log(`\n${passed} checks passed`);

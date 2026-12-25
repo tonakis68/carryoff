@@ -1,4 +1,4 @@
-import { bookToken } from '../_shared/booktoken.js';
+import { bookToken, pickupPin } from '../_shared/booktoken.js';
 import { db, eq } from '../_shared/db.js';
 import { cancelDeadline, canCancelFree } from '../_shared/pricing.js';
 import { HttpError, handler, json, normEmail, timingEq } from '../_shared/util.js';
@@ -24,6 +24,7 @@ export const onRequestGet = handler(async ({ request, env }) => {
     date: b.drop_date, dropTime: b.drop_time, pickTime: b.pick_time,
     items: { pack: b.n_pack, med: b.n_med, large: b.n_large }, totalCents: b.total_cents, tags: b.tags || [],
     refunded, canCancel: b.status === 'booked' && !!b.payment_intent && canCancelFree(b.drop_date, b.drop_time), cancelBy: cancelDeadline(b.drop_date, b.drop_time),
+    pin: b.status === 'stored' && 'pin_fails' in b ? await pickupPin(env, ref) : '',
     k: tok, storedAt: b.stored_at, photo: b.status === 'stored' ? b.photo_data : null,
     place: paid ? { name: p.name, address: p.address, lat: p.lat, lng: p.lng, photo: !!p.photo_at } : null,
   });

@@ -134,13 +134,14 @@ export const tpl = {
       kind: 'partner_welcome',
       subject: `Добре дошли в CarryOff, ${b.name}`,
       text: `Здравейте${nm ? ', ' + nm : ''}!\n\nБлагодарим ви, че се присъединихте към CarryOff, и че приемате пътници в ${b.name}. Радваме се да работим заедно.\n\n` +
-        `Как работи:\n1. Отворете ${b.origin} на телефона и изберете „За партньори“.\n2. Въведете този имейл. Изпращаме ви 6-цифрен код. Останете влезли в телефона.\n3. Когато клиент дойде, сканирайте QR кода му с камерата на телефона (или въведете кода на резервацията). Проверете чантите, запишете номер на етикет за всяка чанта, направете снимка и натиснете „Багажът е приет“.\n4. При връщане сканирайте QR кода отново, проверете документа за самоличност и етикетите и натиснете „Багажът е върнат“.\n\n` +
+        `Как работи:\n1. Отворете ${b.origin} на телефона и изберете „За партньори“.\n2. Въведете този имейл. Изпращаме ви 6-цифрен код. Останете влезли в телефона.\n3. Когато клиент дойде, натиснете „Сканирай QR кода“ и го насочете към кода му (или въведете кода на резервацията). Проверете чантите, запишете номер на етикет за всяка чанта, направете снимка и натиснете „Багажът е приет“.\n4. При връщане сканирайте QR кода отново (или въведете ПИН кода на клиента), проверете документа за самоличност и етикетите и натиснете „Багажът е върнат“.\n5. Имате служители? В таблото натиснете „Добави служител“. Те сканират един код и приемат багаж от своя телефон.\n\nВижте как става (1 минута): ${b.origin}/#video-dropoff\n\n` +
         `Искате първо да го пробвате? Отворете демото с примерни резервации: ${b.origin}/#demo (нищо не се записва и не се изпращат имейли).\n\n` +
         `Важно: добавете no-reply@carryoff.eu към контактите си. Ако някое наше писмо попадне в „Спам“, отворете го и натиснете „Не е спам“. Така кодът за вход и известията винаги ще стигат до вас.\n\n` +
         `Получавате 0,50 € за всяка съхранена чанта, с плащане веднъж месечно по банков път. Въпроси: hello@carryoff.eu`,
       html: wrap('Добре дошли в CarryOff',
         `<p>${nm ? `Здравейте, ${esc(nm)}!` : 'Здравейте!'}<br>Благодарим ви, че се присъединихте към CarryOff. Радваме се, че <b>${esc(b.name)}</b> е наш партньор за съхранение, и че ще работим заедно.</p>` +
-        `<p><b>Как работи</b></p><ol style="padding-left:20px;margin:0 0 12px"><li>Отворете <a href="${esc(b.origin)}">${esc(b.origin.replace('https://', ''))}</a> на телефона и изберете <b>За партньори</b>.</li><li>Въведете този имейл. Изпращаме ви 6-цифрен код. Останете влезли в телефона.</li><li>Когато клиент дойде, сканирайте QR кода му с камерата на телефона (или въведете кода на резервацията). Проверете чантите, запишете номер на етикет за всяка чанта, направете снимка и натиснете <b>Багажът е приет</b>.</li><li>При връщане сканирайте QR кода отново, проверете документа за самоличност и етикетите и натиснете <b>Багажът е върнат</b>.</li></ol>` +
+        `<p><b>Как работи</b></p><ol style="padding-left:20px;margin:0 0 12px"><li>Отворете <a href="${esc(b.origin)}">${esc(b.origin.replace('https://', ''))}</a> на телефона и изберете <b>За партньори</b>.</li><li>Въведете този имейл. Изпращаме ви 6-цифрен код. Останете влезли в телефона.</li><li>Когато клиент дойде, натиснете „Сканирай QR кода“ и го насочете към кода му (или въведете кода на резервацията). Проверете чантите, запишете номер на етикет за всяка чанта, направете снимка и натиснете <b>Багажът е приет</b>.</li><li>При връщане сканирайте QR кода отново (или въведете ПИН кода на клиента), проверете документа за самоличност и етикетите и натиснете <b>Багажът е върнат</b>.</li><li>Имате служители? В таблото натиснете <b>Добави служител</b>. Те сканират един код и приемат багаж от своя телефон.</li></ol>` +
+        `<p style="margin:0 0 14px"><a href="${esc(b.origin)}/#video-dropoff" style="display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700">▶ Вижте как става (1 минута)</a></p>` +
         `<p>Искате първо да го пробвате? <a href="${esc(b.origin)}/#demo">Отворете демото</a> с примерни резервации. Нищо не се записва и не се изпращат имейли.</p>` +
         `<p><b>Важно:</b> добавете <b>no-reply@carryoff.eu</b> към контактите си. Ако някое наше писмо попадне в „Спам“, отворете го и натиснете „Не е спам“. Така кодът за вход и известията винаги ще стигат до вас.</p>` +
         `<p>Получавате <b>0,50 €</b> за всяка съхранена чанта, с плащане веднъж месечно по банков път. Въпроси: hello@carryoff.eu</p>`),
@@ -209,7 +210,7 @@ export const tpl = {
       kind: 'bags_received',
       subject: `Your bags are stored at ${b.place}`,
       text: `${hiText(b.name)}\n\nThank you for trusting us with your luggage. Your ${b.bags === 1 ? 'bag is' : `bags (${b.bags}) are`} stored at ${b.place}. ${label}: ${b.tags}. Last pick-up ${b.lastPickup}.\n` +
-        `When you collect your bags, show your booking code ${b.ref} or this link: ${b.bookingUrl}`,
+        `When you collect your bags, show the QR code in this email or this link: ${b.bookingUrl}` + (b.pin ? `\nIf the code will not scan, say this pickup PIN: ${b.pin}. Only you have it, so keep it private.` : ''),
       html: wrap('Your bags are stored',
         `<p style="margin:0 0 12px">${hi(b.name)}<br>Thank you for trusting us with your luggage. It is safe now, so enjoy your day.</p>` +
         `<p style="margin:0 0 12px">At <b>${esc(b.place)}</b>. ${label}: <b>${esc(b.tags)}</b>.</p>` +
@@ -217,9 +218,17 @@ export const tpl = {
         `<p style="margin:0 0 4px"><b>When you collect your bags, show this QR code</b> and your photo ID. The place scans it to find your booking.</p>` +
         `<p style="margin:0 0 4px;font-size:24px;font-weight:700;letter-spacing:3px">${esc(b.ref)}</p>` +
         `<p style="margin:0 0 12px"><img src="${esc(b.qrUrl)}" width="180" height="180" alt="QR code for booking ${esc(b.ref)}" style="display:block;border:1px solid #e3e8f4;border-radius:8px"></p>` +
+        (b.pin ? `<p style="margin:0 0 12px;background:#eef3ff;border-radius:8px;padding:10px 14px">If the code will not scan, say this PIN: <b style="font-size:24px;letter-spacing:5px;white-space:nowrap">${esc(b.pin)}</b><br><span style="font-size:13px;color:#5b6784">Only you have it, so keep it private until you collect your bags.</span></p>` : '') +
         `<p style="margin:0"><a href="${esc(b.bookingUrl)}" style="display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700">View my booking</a></p>`),
     };
   },
+  // Sent to the owner when bags were handed back on photo ID alone.
+  returnedWithoutCode: (b = {}) => ({
+    kind: 'returned_without_code',
+    subject: `Bags returned without a code: ${b.ref} at ${b.partner}`,
+    text: `${b.by || 'Someone'} at ${b.partner} handed back booking ${b.ref} (${b.bags} ${Number(b.bags) === 1 ? 'bag' : 'bags'}, tags ${b.tags}) without a QR code or PIN. They confirmed that the full name matches the photo ID.${b.pinFails ? `\nWrong PINs typed before that: ${b.pinFails}.` : ''}\n\nNothing to do if this looks normal, for example a dead phone. If it happens often at one place, give them a call.`,
+    html: wrap('Bags returned without a code', `<p><b>${esc(b.by || 'Someone')}</b> at <b>${esc(b.partner || '')}</b> handed back booking <b>${esc(b.ref || '')}</b> (${esc(b.bags)} ${Number(b.bags) === 1 ? 'bag' : 'bags'}, tags ${esc(b.tags || '')}) without a QR code or PIN. They confirmed that the full name matches the photo ID.</p>${b.pinFails ? `<p>Wrong PINs typed before that: <b>${esc(b.pinFails)}</b>.</p>` : ''}<p>Nothing to do if this looks normal, for example a dead phone. If it happens often at one place, give them a call.</p>`),
+  }),
   bagsReturned: (b = {}) => ({
     kind: 'bags_returned',
     subject: 'Your bags were handed back',
