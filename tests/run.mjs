@@ -316,8 +316,19 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   assert.equal(tables.bookings.at(-1).total_cents, 399); ok('a price sent by the browser is ignored');
   r = await co({ ...good, source: 'instagram' }); assert.equal(r.status, 200); assert.equal(tables.bookings.at(-1).source, 'instagram');
   r = await co({ ...good, source: 'other:  a  taxi driver ' }); assert.equal(r.status, 200); assert.equal(tables.bookings.at(-1).source, 'other: a taxi driver');
-  for (const bad of ['<script>', '', undefined, 'other', 'other:', 'other: x', 'other: ' + 'y'.repeat(101)]) { r = await co({ ...good, source: bad }); assert.equal(r.status, 400, String(bad)); }
-  ok('the "where did you hear about us" answer is required: a code, or "Other" with typed text of 2 to 100 characters');
+  for (const none of ['', undefined]) { r = await co({ ...good, source: none, email: 'nosrc@example.com' }); assert.equal(r.status, 200); }
+  for (const bad of ['<script>', 'other', 'other:', 'other: x', 'other: ' + 'y'.repeat(101)]) { r = await co({ ...good, source: bad }); assert.equal(r.status, 400, String(bad)); }
+  ok('the "where did you hear about us" answer is optional at checkout; when sent it must be a code, or "Other" with 2 to 100 characters');
+  {
+    const src = await import('../functions/api/source.js'); const { bookToken: bt } = await import('../functions/_shared/booktoken.js');
+    const row = tables.bookings.at(-1); row.source = null; row.status = 'pending_payment'; const k = await bt(env, row.ref);
+    assert.equal((await post(src, { ref: row.ref, k, source: 'google' })).status, 409); row.status = 'booked';
+    assert.equal((await post(src, { ref: row.ref, k: 'x', source: 'google' })).status, 404);
+    assert.equal((await post(src, { ref: row.ref, k, source: 'nope' })).status, 400);
+    assert.equal((await post(src, { ref: row.ref, k, source: 'maps' })).status, 200); assert.equal(row.source ?? tables.bookings.find((x) => x.ref === row.ref).source, 'maps');
+    await post(src, { ref: row.ref, k, source: 'google' }); assert.equal(tables.bookings.find((x) => x.ref === row.ref).source, 'maps');
+    ok('the answer can be given once after payment, only with the booking link');
+  }
 
   for (const [why, bad, code] of [
     ['overnight', { pick: { date: new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10), time: '10:00' } }, 'same_day_only'],

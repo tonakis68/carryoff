@@ -25,6 +25,7 @@ export const onRequestGet = handler(async ({ request, env }) => {
     items: { pack: b.n_pack, med: b.n_med, large: b.n_large }, totalCents: b.total_cents, tags: b.tags || [],
     refunded, canCancel: b.status === 'booked' && !!b.payment_intent && canCancelFree(b.drop_date, b.drop_time), cancelBy: cancelDeadline(b.drop_date, b.drop_time),
     pin: b.status === 'stored' && 'pin_fails' in b ? await pickupPin(env, ref) : '',
+    askSource: 'source' in b && !b.source && ['booked', 'stored'].includes(b.status),
     k: tok, storedAt: b.stored_at, photo: b.status === 'stored' ? b.photo_data : null,
     place: paid ? { name: p.name, address: p.address, lat: p.lat, lng: p.lng, photo: !!p.photo_at } : null,
   });

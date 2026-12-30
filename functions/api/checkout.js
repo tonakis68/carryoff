@@ -29,7 +29,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
   const bags = items.pack + items.med + items.large;
   if (bags < 1) throw new HttpError(400, 'no_bags');
 
-  if (!cleanSource(b.source)) throw new HttpError(400, 'bad_source');
+  if (b.source && !cleanSource(b.source)) throw new HttpError(400, 'bad_source'); // now asked after payment (/api/source)
   const drop = b.drop || {}, pick = b.pick || {};
   if (![drop.time, pick.time].every(validTime) || ![drop.date, pick.date].every(validDate)) throw new HttpError(400, 'bad_time');
   if (drop.date !== pick.date) throw new HttpError(400, 'same_day_only');
