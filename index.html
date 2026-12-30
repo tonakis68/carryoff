@@ -73,6 +73,7 @@ input[type=date],input[type=text],input[type=email],input[type=tel],select{backg
 .stepper output{flex:1;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .sumline{grid-column:1/-1;display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
 .sumline .err{color:var(--bad);font-weight:600}
+.sumline .need{flex-basis:100%;font-weight:600;color:var(--ink)}
 .layout{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .mapbox{position:sticky;top:12px;height:min(720px,calc(100vh - 24px));min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--water)}
 #map{width:100%;height:100%;background:#f4f4f1;font-family:var(--f-body)}
@@ -202,6 +203,11 @@ input[type=date],input[type=text],input[type=email],input[type=tel],select{backg
 .btn.sec2{background:var(--surface-2);color:var(--ink)}
 .codebox{font-size:14px}.codebox summary{cursor:pointer;font-weight:600;color:var(--accent)}.coderow{display:flex;gap:8px;margin-top:8px}.coderow input{flex:1;min-width:0;text-transform:uppercase}.codebox .ferr{font-size:12px;color:var(--bad);margin-top:4px}.codeok{color:var(--ok);font-weight:600}.linkb{background:none;border:0;padding:0 0 0 6px;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 .why{font-size:13px;color:var(--bad);margin:6px 0 0}
+/* On phones the Book button stays at the bottom of the screen while a place is open. */
+@media (max-width:860px){
+  .bookbar{position:fixed;left:0;right:0;bottom:0;z-index:1050;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.18);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  body:has(.bookbar){padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
 .lines{display:grid;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
 .lines div{display:flex;justify-content:space-between;gap:12px}
 .lines dd{margin:0;text-align:right}
@@ -2825,7 +2831,7 @@ var BAGICON={
  large:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5V3h7v2.5"/><rect x="3" y="5.5" width="18" height="14.5" rx="3"/><path d="M8.5 9v7.5M15.5 9v7.5"/><circle cx="7.5" cy="22" r=".6"/><circle cx="16.5" cy="22" r=".6"/></svg>'
 };
 function bagIcon(k){return '<span class="bi">'+(BAGICON[k]||'')+'</span>'}
-var state={view:'list',sel:null,onlyAvail:false,sort:'rec',items:{pack:0,med:1,large:0},valid:true,msg:'',dur:300,ev:{},booked:{},last:null,paid:{},drop:{},pick:{}};
+var state={view:'list',sel:null,onlyAvail:false,sort:'rec',items:{pack:0,med:0,large:0},valid:true,msg:'',dur:300,ev:{},booked:{},last:null,paid:{},drop:{},pick:{}};
 function nBags(){return state.items.pack+state.items.med+state.items.large}
 function itemsStr(c){return ITEMS.filter(function(i){return c[i.k]>0}).map(function(i){return c[i.k]+' '+T(c[i.k]===1?i.one:i.many)}).join(', ')}
 function itemsText(){return itemsStr(state.items)}
@@ -2840,13 +2846,29 @@ function itemsUI(){
   }).join('');
 }
 itemsUI();
-(function defaults(){
-  var now=new Date(),m=now.getHours()*60+now.getMinutes(),s=Math.ceil((m+30)/15)*15,d=new Date(now);
-  if(s<540)s=540; if(s>1140){d=addDays(d,1);s=540}
-  var pDate=new Date(d),pm=Math.min(s+300,1410);
-  dd.value=iso(d);dtSel.value=tStr(s);pd.value=iso(pDate);ptSel.value=tStr(pm);
-  dd.min=pd.min=iso(now);dd.max=pd.max=iso(addDays(now,180));
-})();
+/* First suggestion for the times, in Varna time: today while a place can still take bags for at least an hour, otherwise 10:00 to 16:00 on the next open day. Same-day only.
+   Runs once without places, then again when they load, unless the visitor has already changed a date or time. */
+var timesTouched=false;
+function suggestTimes(){
+  if(timesTouched)return;
+  var today=demoToday(),s=Math.max(540,Math.ceil((minOf(demoNow())+30)/15)*15),best=null;
+  dd.min=pd.min=today;dd.max=pd.max=iso(addDays(parse(today),180));
+  function works(day,a,b){
+    if(b>1410)return false;
+    if(!LOCS.length)return b<=1020;
+    return LOCS.some(function(l){return !l.paused&&!offOn(l,day)&&freeOn(l,day)>0&&isOpen(l,day,tStr(a))&&isOpen(l,day,tStr(b),MARGIN)});
+  }
+  function stay(day,a,longest){for(var m=longest;m>=60;m-=15)if(works(day,a,a+m))return {d:day,a:a,b:a+m};return null}
+  best=stay(today,s,300);
+  for(var i=1;i<=30&&!best;i++){
+    var day=iso(addDays(parse(today),i));
+    best=stay(day,600,360);
+    for(var a=480;a<=1260&&!best;a+=30)best=stay(day,a,360);
+  }
+  if(!best)best={d:iso(addDays(parse(today),1)),a:600,b:960};
+  dd.value=pd.value=best.d;dtSel.value=tStr(best.a);ptSel.value=tStr(best.b);
+}
+suggestTimes();
 function readTimes(){
   var a=dt(dd.value,dtSel.value),b=dt(pd.value,ptSel.value);
   state.drop={date:dd.value,time:dtSel.value,dt:a};state.pick={date:pd.value,time:ptSel.value,dt:b};
@@ -2855,7 +2877,6 @@ function readTimes(){
   if(min<=0){state.valid=false;state.msg=T("Pick-up must be after drop-off.");return}
   if(pd.value!==dd.value){state.valid=false;state.msg=T("Bags can’t be left overnight. Pick up on the same day as drop-off.");return}
   state.dur=min;
-  if(nBags()<1){state.valid=false;state.msg=T("Add at least one bag.");return}
   state.valid=true;state.msg='';
 }
 function shiftPickup(){
@@ -2877,7 +2898,7 @@ function evaluate(loc){
   if(!state.valid)return {status:'na',label:T("Check your details"),free:0,pin:'–'};
   if(loc.paused)return {status:'closed',label:T("Temporarily full"),free:0,pin:'–',closed:'paused'};
   if(offOn(loc,state.drop.date)||offOn(loc,state.pick.date))return {status:'closed',label:T("Closed on your date"),free:0,pin:'–',closed:'off'};
-  var days=stayDays(),free=Infinity,n=nBags();
+  var days=stayDays(),free=Infinity,n=Math.max(1,nBags());
   days.forEach(function(d){free=Math.min(free,freeOn(loc,d))});
   if(!isFinite(free))free=0;
   var closed=!isOpen(loc,state.drop.date,state.drop.time)?'drop-off':(!isOpen(loc,state.pick.date,state.pick.time)?'pick-up':(!isOpen(loc,state.pick.date,state.pick.time,MARGIN)?'late':null));
@@ -3059,11 +3080,11 @@ function detailView(){
    '<div class="tags">'+l.perks.map(function(p){return '<span class="tag">'+esc(T(p))+'</span>'}).join('')+'</div>'+
    ("<div class=\"sec\">"+"<h3>"+T("Getting to the stations")+"</h3>")+travelTable(l)+'</div>'+
    ("<div class=\"sec\">"+"<h3>"+T("Directions in Google Maps")+"</h3>")+(shown(l)?mapLinks(l):("<p class=\"note\" style=\"margin:0\">"+T("Directions and the Google Maps link appear after you book and pay. The map shows the area only.")+"</p>"))+'</div>'+
-   ("<div class=\"sec\">"+"<h3>"+T("Free spaces, next 14 days")+"</h3>")+strip(l)+'<p class="note" style="margin:8px 0 0">'+tp('Green bars have room for your {0}. Your stay is underlined.',nBags()===1?tp('1 bag'):tp('{0} bags',nBags()))+'</p></div>'+
+   ("<div class=\"sec\">"+"<h3>"+T("Free spaces, next 14 days")+"</h3>")+strip(l)+(!nBags()?'':'<p class="note" style="margin:8px 0 0">'+tp('Green bars have room for your {0}. Your stay is underlined.',nBags()===1?tp('1 bag'):tp('{0} bags',nBags()))+'</p>')+'</div>'+
    ("<div class=\"sec\">"+"<h3>"+T("Opening hours")+"</h3>"+"<div class=\"hours\">")+hoursRows(l)+("</div>"+"<p class=\"note\" style=\"margin:8px 0 0\">"+T("Drop-off and pick-up must both fall within these hours, and pick-up must be at least 30 minutes before closing. Places open 24 hours have no cut-off. Bags can’t be collected when the place is closed.")+"</p>"+"</div>")+
    '<div class="sec">'+bannedHTML(false)+'</div>'+
-   ("<div class=\"sec\">"+"<h3>"+T("Price")+"</h3>")+(state.valid?breakdown(pr)+("<p class=\"note\" style=\"margin:8px 0 0\">"+T("A flat price per bag: stays up to 3 hours cost less than stays over 3 hours. Bags can’t be left overnight, and can’t be accessed while stored.")+"</p>"):'<p class="note">'+esc(state.msg)+'</p>')+'</div>'+
-   '<div><button type="button" class="btn" data-act="book"'+(ok?'':' disabled')+'>'+(ok?tp('Book · {0}',fmt.format(pr.total)):tp('Not available for your details'))+'</button>'+
+   ("<div class=\"sec\">"+"<h3>"+T("Price")+"</h3>")+(state.valid?(nBags()?breakdown(pr):'<p class="note" style="margin:0">'+esc(T("Add at least one bag."))+'</p>')+("<p class=\"note\" style=\"margin:8px 0 0\">"+T("A flat price per bag: stays up to 3 hours cost less than stays over 3 hours. Bags can’t be left overnight, and can’t be accessed while stored.")+"</p>"):'<p class="note">'+esc(state.msg)+'</p>')+'</div>'+
+   '<div class="bookbar"><button type="button" class="btn" data-act="'+(ok&&!nBags()?'bags':'book')+'"'+(ok?'':' disabled')+'>'+(ok&&!nBags()?esc(T("Add at least one bag.").replace(/[.。]$/,'')):ok?tp('Book · {0}',fmt.format(pr.total)):tp('Not available for your details'))+'</button>'+
    (ok?'':'<p class="why">'+esc(whyNot(l,ev))+'</p>')+'</div></div>';
 }
 function whyNot(l,ev){
@@ -3079,7 +3100,7 @@ function hoursRows(l){
   return order.map(function(d){var h=l.hours[d];return '<div'+(d===today?' class="today"':'')+'><span>'+DAYN[d]+'</span><span>'+(h?(h[0]==='00:00'&&h[1]==='24:00'?'24 h':hoursTxt(h)):T("Closed"))+'</span></div>'}).join('');
 }
 function strip(l){
-  var start=state.valid?parse(state.drop.date):new Date(),inr={},n=nBags(),h='<div class="strip" role="img" aria-label="Free spaces per day">';
+  var start=state.valid?parse(state.drop.date):new Date(),inr={},n=Math.max(1,nBags()),h='<div class="strip" role="img" aria-label="Free spaces per day">';
   if(state.valid)stayDays().forEach(function(d){inr[d]=1});
   for(var i=0;i<14;i++){
     var d=addDays(start,i),k=iso(d),f=freeOn(l,k),pct=Math.max(4,Math.round(f/l.cap*100));
@@ -3193,6 +3214,7 @@ panel.addEventListener('click',function(e){
   else if(a==='back'){state.sel=null;state.view='list';updatePins();renderPanel(false)}
   else if(a==='detail'){state.view='detail';renderPanel(false)}
   else if(a==='book'){state.view='book';renderPanel(true)}
+  else if(a==='bags'){$('#items').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   else if(a==='again'){state.sel=null;state.view='list';updatePins();renderPanel(true)}
   else if(a==='mine'){state.cancelArm=false;state.view='mine';renderPanel(true);refreshMine()}
   else if(a==='done'){state.view='done';renderPanel(true)}
@@ -3284,6 +3306,7 @@ panel.addEventListener('click',function(e){
 panel.addEventListener('keydown',function(e){if(e.target.id==='codeIn'&&e.key==='Enter'){e.preventDefault();applyCode()}});
 window.addEventListener('pageshow',function(e){if(e.persisted&&state.view==='book')location.reload()});
 function onTimes(changedDrop){
+  timesTouched=true;
   if(changedDrop)shiftPickup();
   readTimes();refresh(true);
 }
@@ -3308,7 +3331,7 @@ function refresh(rerender){
   renderTiers();
   LOCS.forEach(function(l){state.ev[l.id]=evaluate(l)});
   var s=$('#sum');
-  s.innerHTML=state.valid?'<span>'+fmtDur(state.dur)+' · '+esc(itemsText())+'</span><span>'+tp('{0} to {1}',dLab(state.drop.date)+' '+state.drop.time,dLab(state.pick.date)+' '+state.pick.time)+'</span>':'<span class="err">'+esc(state.msg)+'</span>';
+  s.innerHTML=state.valid?'<span>'+fmtDur(state.dur)+(nBags()?' · '+esc(itemsText()):'')+'</span><span>'+tp('{0} to {1}',dLab(state.drop.date)+' '+state.drop.time,dLab(state.pick.date)+' '+state.pick.time)+'</span>'+(nBags()?'':'<span class="need">'+esc(T("Add at least one bag."))+'</span>'):'<span class="err">'+esc(state.msg)+'</span>';
   updatePins();
   if(rerender){
     if(state.view==='book'||state.view==='done'||state.view==='mine'){state.view=state.sel?'detail':'list'}
@@ -4333,7 +4356,7 @@ function setLang(code){
 var initLang='';try{initLang=localStorage.getItem('carryoff-lang')||''}catch(e){}
 if(!initLang){var nl=String(navigator.language||'en').toLowerCase().slice(0,2);if(nl==='no'||nl==='nn')nl='nb';initLang=nl}
 if(!LANGS.some(function(x){return x[0]===initLang}))initLang='en';
-function startUp(){readTimes();refresh(true);fitAll();updatePins();restoreSession();handleReturn()}
+function startUp(){suggestTimes();readTimes();refresh(true);fitAll();updatePins();restoreSession();handleReturn()}
 /* ---------- coming back from Stripe (or opening the link in the email) ---------- */
 function showNotice(t){
   var n=document.getElementById('notice');
