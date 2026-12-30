@@ -3470,7 +3470,7 @@ function overlay(cls){
 function playVid(id){
   if(!VIDS[id]||document.querySelector('.ovl'))return;
   var o=overlay('vid'),m=o.querySelector('.om'),u='',v=document.createElement('video');m.textContent=T("Loading the video…");
-  v.controls=true;v.setAttribute('playsinline','');v.setAttribute('aria-label',id==='pickup'?T("Returning bags"):T("Accepting bags"));
+  v.controls=true;v.muted=true;/* silent for now: remove "muted" when the videos have a voice again */v.setAttribute('playsinline','');v.setAttribute('aria-label',id==='pickup'?T("Returning bags"):T("Accepting bags"));
   o.off=function(){v.pause();if(u)URL.revokeObjectURL(u)};
   fetch(VIDS[id]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!document.contains(o))return;u=URL.createObjectURL(b);v.src=u;o.querySelector('.ob').appendChild(v);m.style.display='none';var p=v.play();if(p)p.catch(function(){ // sound needs a tap when the page was opened from a link
     if(!document.contains(o)||!v.paused)return;var g=document.createElement('button');g.type='button';g.className='btn big vgo';g.textContent='▶ '+T("Play with sound");g.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){g.remove()});o.querySelector('.ob').appendChild(g)})}).catch(function(){m.textContent=T("The video could not be loaded. Check your connection and try again.")});
