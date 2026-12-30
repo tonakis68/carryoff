@@ -1,8 +1,9 @@
 import { bookToken } from '../_shared/booktoken.js';
 import { db, eq } from '../_shared/db.js';
 import { sendMail, tpl } from '../_shared/mail.js';
+import { fingerprint, mailChange, planChange, saveChange } from '../_shared/change.js';
 import { nowInVarna } from '../_shared/pricing.js';
-import { verifyWebhook } from '../_shared/stripe.js';
+import { parsePayments, refundOne, verifyWebhook } from '../_shared/stripe.js';
 import { handler, json } from '../_shared/util.js';
 
 // Stripe tells us here that a payment went through. This is the ONLY place a booking becomes "booked".
@@ -15,6 +16,7 @@ export const onRequestPost = handler(async ({ request, env }) => {
   if (!ref || !String(s?.id || '').startsWith('cs_')) return json({ ok: true, ignored: true });
 
   if (s?.metadata?.kind === 'late_fee') return lateFeePaid(env, ev, s, ref);
+  if (s?.metadata?.kind === 'change') return changePaid(request, env, ev, s, ref);
 
   const booking = (await db.select(env, 'bookings', { filters: { ref: eq(ref) }, limit: 1 }))[0];
   if (!booking || booking.stripe_session_id !== s.id) return json({ ok: true, ignored: true });
@@ -67,4 +69,33 @@ async function lateFeePaid(env, ev, s, ref) {
     }
   } else console.error('late fee paid again or out of order', ref, s.id);
   return json({ ok: true });
+}
+
+// The extra payment for "Change booking" went through. If the change is no longer possible, the extra payment goes straight back.
+async function changePaid(request, env, ev, s, ref) {
+  if (ev.type !== 'checkout.session.completed' && ev.type !== 'checkout.session.async_payment_succeeded') return json({ ok: true, ignored: true });
+  if (s.payment_status !== 'paid') return json({ ok: true, waiting: true });
+  const pi = String(s.payment_intent || ''), m = s.metadata, load = async () => (await db.select(env, 'bookings', { filters: { ref: eq(ref) }, limit: 1 }))[0];
+  const has = (b) => parsePayments(b?.payment_intent, b?.total_cents).some((x) => x.pi === pi);
+  const bk = await load();
+  if (!pi.startsWith('pi_') || !bk) { console.error('change without booking', ref, pi); return json({ ok: true, ignored: true }); }
+  if (has(bk)) return json({ ok: true }); // a repeated webhook
+  let why = '', plan = null;
+  if (fingerprint(bk) !== m.c_from || s.currency !== 'eur') why = 'booking changed meanwhile';
+  else {
+    const [pack, med, large] = String(m.c_items).split('-').map(Number);
+    try { plan = await planChange(env, bk, { items: { pack, med, large }, date: m.c_date, drop: m.c_drop, pick: m.c_pick }); }
+    catch (e) { if (e.status >= 500 || !e.status) throw e; why = e.code || e.message; }
+    if (plan && (plan.diff !== s.amount_total || String(plan.total) !== m.c_total)) { plan = null; why = 'amount mismatch'; }
+  }
+  if (plan) {
+    const row = await saveChange(env, bk, plan, [...parsePayments(bk.payment_intent, bk.total_cents), { pi, cents: s.amount_total }]);
+    if (row) { await mailChange(env, new URL(request.url).origin, bk, row, plan.partner); return json({ ok: true }); }
+    if (has(await load())) return json({ ok: true });
+    why = 'booking changed meanwhile';
+  }
+  console.error('change not possible, refunding', ref, why);
+  await refundOne(env, { pi, ref, key: `change-undo-${pi}` });
+  await sendMail(env, { to: bk.customer_email, ...tpl.changeFailed({ ref, name: bk.customer_name, amount: (s.amount_total / 100).toFixed(2) }) });
+  return json({ ok: true, refunded: true });
 }

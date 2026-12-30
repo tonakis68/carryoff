@@ -311,6 +311,8 @@ html[lang=ja] body,html[lang=zh] body{word-break:auto-phrase;line-break:strict}
 .faq details p{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:var(--ink-2);max-width:70ch}
 .faq .help{margin:16px 0 0;font-size:15px}.faq .help a{color:var(--accent);font-weight:600}
 @media(max-width:520px){.faq{padding:20px 18px}}
+.chg .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,.5fr);gap:8px}
+.chg input:disabled,.chg select:disabled{opacity:.6}
 .sitefoot{margin:28px 0 8px;text-align:center;font-size:12px;color:var(--ink-2)}
 .sitefoot a{color:inherit}
 .langs{margin:10px auto 0;max-width:640px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}.langs a{padding:7px 0;text-decoration:none}.langs a:hover{text-decoration:underline}
@@ -470,6 +472,7 @@ body:after{background-size:300px 300px;opacity:.5;animation:snow2 11s linear inf
     <details><summary>How much does it cost?</summary><p>From €3.99 per bag. The price depends on the bag size and on whether you store it for up to 3 hours or longer. There is no booking fee: the price you see is the price you pay.</p></details>
     <details><summary>Can I leave my bags overnight?</summary><p>No, storage is same-day only. Collect your bags on the day you drop them off, at least 30 minutes before the place closes.</p></details>
     <details><summary>Can I cancel my booking?</summary><p>Yes. Cancel up to 2 hours before your drop-off time and you get a full refund. Use the link in your confirmation email.</p></details>
+    <details><summary>Can I change my booking?</summary><p>Yes. Until 2 hours before drop-off you can change the date, the times and the bags on your booking page. After that, until drop-off, you can still change the pick-up time or add bags.</p></details>
     <details><summary>When do I get the exact address?</summary><p>Right after you pay. The confirmation page and email show the name and address. Before that, the map shows only the area.</p></details>
     <details><summary>How are my bags looked after?</summary><p>The staff put a numbered tag on your bags and photograph them at drop-off. At pick-up, you show your QR code or PIN to get them back.</p></details>
     <details><summary>What if a bag is lost or damaged?</summary><p>We are responsible for proven loss or damage up to €25 per bag, as described in our Terms and Conditions. Keep money, documents, electronics and other valuables with you.</p></details>
@@ -3191,6 +3194,70 @@ function doneView(){
    ("<button type=\"button\" class=\"btn\" data-act=\"mine\">"+T("See my booking status")+"</button>")+
    ("<button type=\"button\" class=\"btn sec2\" data-act=\"again\">"+T("Find another storage point")+"</button>"+"</div>");
 }
+/* ---------- change booking: the server works out every price and every limit, this only shows them ---------- */
+function openChange(){
+  var b=state.last;if(!b||!b.canChange)return;
+  state.chg={late:b.canChange==='late',date:b.dDate,drop:b.dTime,pick:b.pTime,items:Object.assign({},b.cnt),q:null,msg:'',seq:0};
+  state.view='change';renderPanel(true);
+}
+function changeView(){
+  var b=state.last,c=state.chg,l=byId(b.loc),off=c.late?' disabled':'';
+  function times(v){var h='';for(var m=0;m<1440;m+=15){var t=tStr(m);h+='<option value="'+t+'"'+(t===v?' selected':'')+'>'+t+'</option>'}return h}
+  return '<button type="button" class="back" data-act="mine">&larr; '+T("Keep my booking as it is")+'</button><div class="panel-card">'+
+   '<div><h2>'+T("Change booking")+'</h2><p class="sub">'+esc(b.ref)+' · '+esc(l.name)+'</p></div>'+
+   '<p class="note" style="margin:0">'+T(c.late?"Less than 2 hours before drop-off you can only change the pick-up time or add bags.":"Change the date, the times or the bags. The place stays the same.")+'</p>'+
+   '<div class="fgrid chg"><div><label for="cd">'+T("Drop-off")+'</label><div class="pair"><input type="date" id="cd" value="'+c.date+'" min="'+demoToday()+'" max="'+iso(addDays(parse(demoToday()),60))+'"'+off+'><select id="ct" aria-label="'+esc(T("Drop-off time"))+'"'+off+'>'+times(c.drop)+'</select></div></div>'+
+   '<div><label for="cp">'+T("Pick-up")+'</label><select id="cp">'+times(c.pick)+'</select></div>'+
+   ITEMS.map(function(i){return '<div class="item"><div class="iname"><div class="bname">'+bagIcon(i.k)+'<b>'+T(i.name)+'</b></div></div><div class="stepper" role="group" aria-label="'+esc(T(i.many))+'"><button type="button" data-act="chbag" data-k="'+i.k+'" data-d="-1" aria-label="'+esc(tp('One {0} fewer',T(i.one)))+'">&minus;</button><output id="co-'+i.k+'" aria-live="polite">'+c.items[i.k]+'</output><button type="button" data-act="chbag" data-k="'+i.k+'" data-d="1" aria-label="'+esc(tp('One {0} more',T(i.one)))+'">+</button></div></div>'}).join('')+'</div>'+
+   '<div id="chBox" aria-live="polite">'+chBox()+'</div>'+
+   '<button type="button" class="btn" id="chGo" data-act="chsave"'+(c.q?'':' disabled')+'>'+chBtn()+'</button></div>';
+}
+function chBtn(){var q=state.chg.q;return q&&q.diff>0?tp('Pay {0} and change',fmt.format(q.diff/100)):T("Save changes")}
+function chBox(){
+  var c=state.chg,q=c.q;
+  if(c.msg)return '<p class="why" style="margin:0">'+esc(c.msg)+'</p>';
+  if(!q)return '';
+  return '<div class="lines"><div class="total"><span>'+T("New total")+'</span><span>'+fmt.format(q.total/100)+'</span></div></div><p class="note" style="margin:6px 0 0">'+
+    (q.diff>0?tp('You pay {0} more.',fmt.format(q.diff/100)):q.diff<0?tp('You get {0} back to your card.',fmt.format(-q.diff/100)):T("The price stays the same."))+(state.last.canCancel&&!q.canCancel?' <strong>'+T("After this change you can no longer cancel for free.")+'</strong>':'')+'</p>';
+}
+function chShow(){var x=$('#chBox'),g=$('#chGo');if(!x||!g)return;x.innerHTML=chBox();g.disabled=!state.chg.q;g.textContent=chBtn()}
+function chMsg(j){
+  var c=state.chg,e=j&&j.error,l=byId(state.last.loc);
+  if(e==='no_change')return '';
+  if(e==='no_bags')return T("Add at least one bag.");
+  if(e==='closed'){var th=c.date?todayHours(l,c.date):'';return offOn(l,c.date)||th===T("Closed")?T("Closed on your date"):tp('The place is closed at these times. Opening hours that day: {0}. Last pick-up is 30 minutes before closing.',th)}
+  if(e==='full')return T("There are not enough free spaces on that day.");
+  if(e==='too_late'||e==='wrong_status'||e==='no_payment')return T("This booking can no longer be changed.");
+  if(e==='late_limits')return T("Less than 2 hours before drop-off you can only change the pick-up time or add bags.");
+  if(e==='bad_time'||e==='bad_date'||e==='in_the_past')return c.pick<=c.drop?T("Pick-up must be after drop-off."):T("Check the dates and times and try again.");
+  if(e==='partner_unavailable')return T("There are not enough free spaces on that day.");
+  if(e==='payment_error')return T("Payment could not be started. Please try again.");
+  return T("Something went wrong. Please try again.");
+}
+function chBody(x){var c=state.chg,b=state.last;return Object.assign({ref:b.ref,k:b.k,date:c.date,drop:c.drop,pick:c.pick,items:Object.assign({},c.items)},x)}
+var chTimer=0;
+function chQuote(){
+  var c=state.chg,n=++c.seq;c.q=null;c.msg='';chShow();clearTimeout(chTimer);
+  chTimer=setTimeout(function(){api('/api/change',chBody({quote:true})).then(function(j){if(state.chg!==c||c.seq!==n)return;if(j&&j.ok)c.q=j;else c.msg=chMsg(j);chShow()})},250);
+}
+function chSave(){
+  var c=state.chg,g=$('#chGo'),b=state.last;if(!c.q||g.disabled)return;
+  var diff=c.q.diff;g.disabled=true;g.textContent=diff>0?T("Processing payment…"):T("Save changes");
+  api('/api/change',chBody({diff:diff})).then(function(j){
+    if(state.chg!==c)return;
+    if(j&&j.ok&&j.url){location.href=j.url;return}
+    if(j&&j.ok){reloadBooking(b.ref,b.k,T("Your booking is changed. We sent you a new email."));return}
+    if(j&&j.error==='price_changed'){chQuote();return}
+    c.q=null;c.msg=chMsg(j);chShow();
+  });
+}
+/* Load the booking again and open its status page. */
+function reloadBooking(ref,k,msg){
+  return api('/api/booking?ref='+encodeURIComponent(ref)+'&k='+encodeURIComponent(k||'')).then(function(j){
+    if(!j||!j.ok){showNotice(T("We could not open this booking. Use the link in your confirmation email."));return}
+    showBooking(j,k);state.view='mine';renderPanel(true);showNotice(msg);
+  });
+}
 function mineView(){
   var s=state.last,b=s,l=byId(b.loc),st=b.status||'booked';
   var stored=st==='stored'||st==='returned',ret=st==='returned',ref=st==='refused',cnl=st==='cancelled';
@@ -3210,7 +3277,7 @@ function mineView(){
   var cx='';
   if(st==='booked'){
     var cb=b.cancelBy||{};
-    cx='<div>'+("<button type=\"button\" class=\"btn sec2\" data-act=\"cancel\""+(b.canCancel?'':' disabled')+">"+T("Cancel booking")+"</button>")+
+    cx=(b.canChange?'<button type="button" class="btn" data-act="change">'+T("Change booking")+'</button>':'')+'<div>'+("<button type=\"button\" class=\"btn sec2\" data-act=\"cancel\""+(b.canCancel?'':' disabled')+">"+T("Cancel booking")+"</button>")+
       '<p class="note" style="margin:8px 0 0">'+(b.canCancel?tp('Free cancellation until {0}, {1}. You get a full refund to your card.',dLab(cb.date),esc(cb.time)):T("The time for a refund has passed. Free cancellation ended 2 hours before drop-off, so this booking can no longer be refunded."))+'</p><div class="ferr" id="cancelE" role="alert"></div></div>';
   }
   if(cnl)cx='<p class="note" style="margin:0"><strong>'+T("Booking cancelled. Your payment is refunded in full.")+'</strong></p>';
@@ -3241,7 +3308,7 @@ function qrTok(ref){var h=2166136261;for(var i=0;i<ref.length;i++){h^=ref.charCo
 function qrLink(ref){return location.origin+'/?b='+ref+'&k='+((state.last&&state.last.ref===ref&&state.last.k)||qrTok(ref))}
 function qrSVG(t){try{var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
 function renderPanel(scroll){
-  var h=state.view==='list'?listView():state.view==='detail'?detailView():state.view==='book'?bookView():state.view==='mine'?mineView():doneView();
+  var h=state.view==='list'?listView():state.view==='detail'?detailView():state.view==='book'?bookView():state.view==='mine'?mineView():state.view==='change'?changeView():doneView();
   panel.innerHTML=h;
   var mn=document.querySelector('.mapbox .mapnote');if(mn)mn.hidden=state.view==='done';
   if(scroll&&window.innerWidth<=860)panel.scrollIntoView({block:'start',behavior:'smooth'});
@@ -3264,6 +3331,12 @@ panel.addEventListener('click',function(e){
   else if(a==='mine'){state.cancelArm=false;state.view='mine';renderPanel(true);refreshMine()}
   else if(a==='done'){state.view='done';renderPanel(true)}
   else if(a==='refresh'){refreshMine()}
+  else if(a==='change'){openChange()}
+  else if(a==='chbag'){
+    var cg=state.chg,kk=t.getAttribute('data-k');cg.items[kk]=Math.min(10,Math.max(cg.late?state.last.cnt[kk]:0,cg.items[kk]+Number(t.getAttribute('data-d'))));
+    $('#co-'+kk).textContent=cg.items[kk];chQuote();
+  }
+  else if(a==='chsave'){chSave()}
   else if(a==='source'){
     var sv=srcVal(),sb=state.last;if(!sv||!sb||t.disabled)return;
     if(/^other: .{0,1}$/.test(sv)){$('#fsoE').textContent=T("Type where you heard about us.");$('#fso').focus();return}
@@ -3287,10 +3360,11 @@ panel.addEventListener('click',function(e){
   else if(a==='copy'){var c=state.last.ref;try{navigator.clipboard.writeText(c).then(function(){t.textContent=T("Copied")},function(){selCode(t)})}catch(x){selCode(t)}}
 });
 function hm(iso){if(!iso)return '';var d=new Date(iso);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes())}
-function refreshMine(){var s=state.last;if(!s)return;api('/api/booking?ref='+encodeURIComponent(s.ref)+'&k='+encodeURIComponent(s.k||'')).then(function(j){if(j&&j.ok){s.status=j.bstatus||s.status;s.refunded=!!j.refunded;s.canCancel=!!j.canCancel;s.cancelBy=j.cancelBy;s.tags=j.tags||[];s.photo=j.photo||'';s.pin=j.pin||'';s.at=hm(j.storedAt)}if(state.view==='mine')renderPanel(false)})}
+function refreshMine(){var s=state.last;if(!s)return;api('/api/booking?ref='+encodeURIComponent(s.ref)+'&k='+encodeURIComponent(s.k||'')).then(function(j){if(j&&j.ok){s.status=j.bstatus||s.status;s.refunded=!!j.refunded;s.canCancel=!!j.canCancel;s.cancelBy=j.cancelBy;s.canChange=j.canChange||'';s.tags=j.tags||[];s.photo=j.photo||'';s.pin=j.pin||'';s.at=hm(j.storedAt)}if(state.view==='mine')renderPanel(false)})}
 function selCode(t){var r=document.createRange();r.selectNodeContents($('#refCode'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);t.textContent=T("Code selected, press copy")}
 panel.addEventListener('change',function(e){
   if(e.target.id==='onlyAvail'){state.onlyAvail=e.target.checked;renderPanel(false)}
+  if(e.target.id==='cd'||e.target.id==='ct'||e.target.id==='cp'){var cg=state.chg;cg.date=$('#cd').value;cg.drop=$('#ct').value;cg.pick=$('#cp').value;chQuote()}
   if(e.target.id==='sort'){state.sort=e.target.value;renderPanel(false)}
   if(e.target.id==='fs'){var bx=$('#fsoBox');bx.hidden=e.target.value!=='other';var go=$('#fsGo');if(go)go.hidden=!e.target.value;if(!bx.hidden)$('#fso').focus()}
 });
@@ -3388,7 +3462,7 @@ function refresh(rerender){
   s.innerHTML=state.valid?'<span>'+fmtDur(state.dur)+(nBags()?' · '+esc(itemsText()):'')+'</span><span>'+tp('{0} to {1}',dLab(state.drop.date)+' '+state.drop.time,dLab(state.pick.date)+' '+state.pick.time)+'</span>'+(nBags()?'':'<span class="need">'+esc(T("Add at least one bag."))+'</span>'):'<span class="err">'+esc(state.msg)+'</span>';
   updatePins();
   if(rerender){
-    if(state.view==='book'||state.view==='done'||state.view==='mine'){state.view=state.sel?'detail':'list'}
+    if(state.view==='book'||state.view==='done'||state.view==='mine'||state.view==='change'){state.view=state.sel?'detail':'list'}
     renderPanel(false);
   }
 }
@@ -4438,14 +4512,25 @@ function showNotice(t){
 function showBooking(j,k){
   var l=byId(j.partner);if(!l){showNotice(T("We could not open this booking."));return}
   var cnt=j.items,n=cnt.pack+cnt.med+cnt.large;
-  var snap={ref:j.ref,loc:l.id,name:j.name,phone:j.phone,bags:n,n:n,status:j.bstatus||'booked',tags:j.tags||[],photo:j.photo||'',at:hm(j.storedAt),cnt:cnt,items:itemsStr(cnt),total:j.totalCents/100,dDate:j.date,dTime:j.dropTime,pDate:j.date,pTime:j.pickTime,days:[j.date],pin:j.pin||'',k:k||j.k,refunded:!!j.refunded,canCancel:!!j.canCancel,cancelBy:j.cancelBy,ask:!!j.askSource};
+  var snap={ref:j.ref,loc:l.id,name:j.name,phone:j.phone,bags:n,n:n,status:j.bstatus||'booked',tags:j.tags||[],photo:j.photo||'',at:hm(j.storedAt),cnt:cnt,items:itemsStr(cnt),total:j.totalCents/100,dDate:j.date,dTime:j.dropTime,pDate:j.date,pTime:j.pickTime,days:[j.date],pin:j.pin||'',k:k||j.k,refunded:!!j.refunded,canCancel:!!j.canCancel,cancelBy:j.cancelBy,canChange:j.canChange||'',ask:!!j.askSource};
   if(j.place){l.name=j.place.name||'';l.addr=j.place.address||'';l.photoUrl=j.place.photo?'/api/storefront?ref='+encodeURIComponent(j.ref)+'&k='+encodeURIComponent(j.k||k||''):'';if(j.place.lat!=null&&j.place.lng!=null)l.ex=proj(j.place.lat,j.place.lng)}
   state.paid[l.id]=true;
   state.last=snap;state.sel=l.id;state.view='done';updatePins();renderPanel(true);
 }
 function handleReturn(){
-  var q=new URLSearchParams(location.search),ref=q.get('paid')||q.get('b'),k=q.get('k'),can=q.get('cancelled');
+  var q=new URLSearchParams(location.search),ref=q.get('paid')||q.get('b'),k=q.get('k'),can=q.get('cancelled'),chd=q.get('changed');
   if(q.get('latefee')==='paid'){history.replaceState(null,'',location.pathname);showNotice(T("Thank you. We received your late fee payment."));return}
+  if(chd){ /* back from Stripe after paying the difference: the webhook saves the change */
+    var want=Number(q.get('t')),n=0;history.replaceState(null,'',location.pathname);showNotice(T("Confirming your payment…"));
+    (function wait(){
+      api('/api/booking?ref='+encodeURIComponent(chd)+'&k='+encodeURIComponent(k||'')).then(function(j){
+        var ok=j&&j.ok&&j.totalCents===want;
+        if(!ok&&(!j||j.ok||j.status!==404)&&n++<15){setTimeout(wait,1500);return}
+        reloadBooking(chd,k,ok?T("Your booking is changed. We sent you a new email."):T("We have not received the payment yet, so your booking has not changed."));
+      });
+    })();
+    return;
+  }
   if(!ref&&!can)return;
   history.replaceState(null,'',location.pathname);
   if(ref&&!q.get('paid')){

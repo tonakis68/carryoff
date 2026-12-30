@@ -44,12 +44,21 @@ export async function verifyWebhook(env, rawBody, header, toleranceSec = 300, no
   return sigs.some((s) => timingEq(s, expected));
 }
 
-// Full refund of a paid booking. The idempotency key makes a repeated tap safe: Stripe refunds only once.
-export async function refundPayment(env, { paymentIntent, ref }) {
+// A booking can have more than one card payment: the first one, and extra ones after "Change booking".
+// bookings.payment_intent holds "pi_1" (one payment, the whole total) or "pi_1:499,pi_2:100" (cents still paid on each).
+export function parsePayments(str, totalCents) {
+  return String(str || '').split(',').filter(Boolean).map((x) => { const [pi, c] = x.split(':'); return { pi, cents: c === undefined ? totalCents : Number(c) }; });
+}
+export const packPayments = (list) => list.map((x) => `${x.pi}:${x.cents}`).join(',');
+
+// One refund. Without "cents" Stripe gives back everything that is left. The idempotency key makes a repeated tap safe.
+export async function refundOne(env, { pi, cents, ref, key }) {
+  const body = new URLSearchParams({ payment_intent: pi, 'metadata[ref]': ref });
+  if (cents !== undefined) body.set('amount', String(cents));
   const res = await fetch('https://api.stripe.com/v1/refunds', {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': `refund-${ref}` },
-    body: new URLSearchParams({ payment_intent: paymentIntent, 'metadata[ref]': ref }).toString(),
+    headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': key },
+    body: body.toString(),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -57,6 +66,12 @@ export async function refundPayment(env, { paymentIntent, ref }) {
     throw new HttpError(502, 'refund_failed');
   }
   return { id: j.id };
+}
+
+// Full refund of a paid booking, across all its payments.
+export async function refundPayment(env, { paymentIntent, ref }) {
+  const list = parsePayments(paymentIntent, 1).filter((x) => x.cents > 0);
+  for (const [i, x] of list.entries()) await refundOne(env, { pi: x.pi, ref, key: i ? `refund-${ref}-${x.pi}` : `refund-${ref}` });
 }
 
 // Close an unpaid checkout link (best effort): used when a late-fee link is sent again.

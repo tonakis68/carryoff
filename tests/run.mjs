@@ -838,6 +838,68 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
 }
 
 {
+  // ---------- change booking ----------
+  const change = await import('../functions/api/change.js'); const { bookToken: bt } = await import('../functions/_shared/booktoken.js');
+  const { nowInVarna } = await import('../functions/_shared/pricing.js'); const { refundPayment } = await import('../functions/_shared/stripe.js');
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), W = [0, 1, 2, 3, 4, 5, 6].map(() => ['08:00', '20:00']);
+  tables.partners.push({ id: 'chg', name: 'Change Shop', address: 'Street 1', email: 'chg@example.com', active: true, paused: false, cap: 5, hours: W, off_ranges: [{ from: day(9), to: day(9) }] });
+  let n = 0;
+  const mk = (x = {}) => { const b = { id: 'c' + ++n, ref: 'CO-CHG' + String(10 + n), partner_id: 'chg', customer_name: 'Ann Lee', customer_email: 'ann@example.com', customer_phone: '+359 1', drop_date: day(3), drop_time: '10:00', pick_date: day(3), pick_time: '12:00', n_pack: 1, n_med: 0, n_large: 0, total_cents: 399, status: 'booked', payment_intent: 'pi_A' + n, created_at: new Date().toISOString(), ...x }; tables.bookings.push(b); return b; };
+  const call = async (b, x, k) => { const r = await post(change, { ref: b.ref, k: k ?? await bt(env, b.ref), date: b.drop_date, drop: b.drop_time, pick: b.pick_time, items: { pack: b.n_pack, med: b.n_med, large: b.n_large }, ...x }); return { s: r.status, ...(await r.json()) }; };
+  const hook = async (obj, type = 'checkout.session.completed') => { const raw = JSON.stringify({ type, data: { object: obj } }); const t = Math.floor(Date.now() / 1000); const { hmacBytes, toHex } = await import('../functions/_shared/util.js'); const sig = toHex(await hmacBytes(env.STRIPE_WEBHOOK_SECRET, `${t}.${raw}`)); const { onRequestPost } = await import('../functions/api/stripe-webhook.js'); return onRequestPost({ env, request: new Request(ORIGIN + '/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': `t=${t},v1=${sig}` }, body: raw }) }); };
+  const paidSession = (pi) => { const c = stripeCalls.at(-1); return { id: 'cs_x_' + pi, payment_status: 'paid', currency: 'eur', amount_total: +c['line_items[0][price_data][unit_amount]'], payment_intent: pi, metadata: Object.fromEntries(Object.entries(c).filter(([k]) => /^metadata\[/.test(k)).map(([k, v]) => [k.slice(9, -1), v])) }; };
+
+  let b = mk(), q;
+  assert.equal((await call(b, { quote: true, pick: '13:00' }, 'bad')).s, 404);
+  assert.equal((await call(b, { quote: true })).error, 'no_change');
+  q = await call(b, { quote: true, date: day(4), pick: '13:00' }); assert.deepEqual([q.total, q.diff], [399, 0]); assert.equal(b.pick_time, '12:00');
+  outbox.length = 0; refunds.length = 0; q = await call(b, { diff: 0, date: day(4), pick: '13:00' });
+  assert.ok(q.saved); assert.deepEqual([b.drop_date, b.pick_date, b.pick_time, b.total_cents], [day(4), day(4), '13:00', 399]); assert.equal(refunds.length, 0);
+  assert.deepEqual(outbox.map((m) => [m.to].flat()[0]), ['ann@example.com', 'chg@example.com', env.OWNER_EMAIL]);
+  ok('changing the day at the same price saves at once and tells the customer, the partner and the owner');
+
+  const c0 = stripeCalls.length; q = await call(b, { diff: 499, items: { pack: 1, med: 1, large: 0 } });
+  assert.match(q.url, /stripe/); assert.equal(stripeCalls.length, c0 + 1); assert.equal(b.n_med, 0); assert.equal(stripeCalls.at(-1)['line_items[0][price_data][unit_amount]'], '499');
+  assert.match(stripeCalls.at(-1).success_url, /\?changed=CO-CHG\d+&k=.+&t=898$/);
+  const ses = paidSession('pi_X1'); await hook({ ...ses, payment_status: 'unpaid' }); assert.equal(b.n_med, 0);
+  outbox.length = 0; await hook(ses); assert.deepEqual([b.n_med, b.total_cents, b.payment_intent], [1, 898, 'pi_A1:399,pi_X1:499']); assert.equal(outbox.length, 3);
+  await hook(ses); assert.equal(outbox.length, 3); assert.equal(refunds.length, 0); assert.equal(b.total_cents, 898);
+  ok('adding a bag asks for only the difference, and is saved once, after Stripe says it is paid');
+
+  q = await call(b, { diff: -399, items: { pack: 0, med: 1, large: 0 } });
+  assert.ok(q.saved); assert.equal(refunds.length, 1); assert.deepEqual([refunds[0].payment_intent, refunds[0].amount], ['pi_X1', '399']); assert.equal(b.payment_intent, 'pi_A1:399,pi_X1:100'); assert.equal(b.total_cents, 499);
+  ok('removing a bag refunds only the difference');
+  assert.equal((await call(b, { diff: 5, items: { pack: 3, med: 0, large: 0 } })).error, 'price_changed'); ok('a change is refused when the customer saw another price');
+  await post(cancelApi, { ref: b.ref, k: await bt(env, b.ref) }); assert.equal(b.status, 'cancelled');
+  assert.deepEqual(refunds.slice(1).map((x) => [x.payment_intent, x.amount]), [['pi_A1', undefined], ['pi_X1', undefined]]); assert.notEqual(refunds[1].key, refunds[2].key);
+  ok('cancelling a changed booking refunds what is left on every payment');
+
+  b = mk(); await call(b, { diff: 100, pick: '15:00' }); const s2 = paidSession('pi_X2'); b.status = 'cancelled'; refunds.length = 0; outbox.length = 0; await hook(s2);
+  assert.deepEqual(refunds.map((x) => [x.payment_intent, x.key]), [['pi_X2', 'change-undo-pi_X2']]); assert.match(outbox[0].subject, /could not change/); assert.equal(b.pick_time, '12:00');
+  b = mk({ drop_date: day(5), pick_date: day(5) }); await call(b, { diff: 4 * 399, items: { pack: 5, med: 0, large: 0 } }); const s3 = paidSession('pi_X3'); mk({ drop_date: day(5), pick_date: day(5) }); refunds.length = 0; await hook(s3);
+  assert.equal(refunds.length, 1); assert.equal(b.n_pack, 1); ok('an extra payment goes back if the booking was cancelled or the place filled up meanwhile');
+
+  b = mk({ drop_date: day(6), pick_date: day(6), n_pack: 2, total_cents: 798 }); refundFails = true; q = await call(b, { diff: -399, items: { pack: 1, med: 0, large: 0 } }); refundFails = false;
+  assert.equal(q.s, 502); assert.deepEqual([b.n_pack, b.total_cents, b.payment_intent], [2, 798, 'pi_A' + n]); ok('if the refund fails the booking stays exactly as it was');
+  for (const [x, e] of [[{ items: { pack: 6, med: 0, large: 0 } }, 'full'], [{ pick: '19:45' }, 'closed'], [{ date: day(9) }, 'closed'], [{ pick: '09:00' }, 'bad_time'], [{ items: { pack: 0, med: 0, large: 0 } }, 'no_bags'], [{ items: { pack: -1, med: 3, large: 0 } }, 'bad_items'], [{ date: day(90) }, 'bad_date'], [{ date: '2020-01-01' }, 'bad_date']]) assert.equal((await call(b, { quote: true, ...x })).error, e);
+  assert.equal((await call(b, { quote: true, items: { pack: 5, med: 0, large: 0 } })).ok, true); ok('a change follows the same rules as a booking: hours, days off, free spaces, dates (its own bags do not count twice)');
+
+  b = mk({ drop_date: day(7), pick_date: day(7), n_pack: 2, total_cents: 698, discount_cents: 100, code: 'EURO1' });
+  q = await call(b, { quote: true, items: { pack: 1, med: 0, large: 0 } }); assert.equal(q.total, 349); q = await call(b, { quote: true, items: { pack: 4, med: 0, large: 0 } }); assert.equal(q.total, 4 * 399 - 100); ok('a discount stays after a change but never grows');
+
+  const RealDate = Date, noon = RealDate.parse(day(1) + 'T10:00:00Z'); // the clock stands still at noon in Varna (13:00 in summer)
+  globalThis.Date = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(noon); } static now() { return noon; } };
+  const now = nowInVarna(), hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, { planChange, changeMode } = await import('../functions/_shared/change.js');
+  {
+    const d = Math.ceil((now.minutes + 20) / 15) * 15; tables.partners.at(-1).hours = [0, 1, 2, 3, 4, 5, 6].map(() => ['00:00', '24:00']);
+    b = mk({ drop_date: now.date, pick_date: now.date, drop_time: hhmm(d), pick_time: hhmm(d + 60) }); const W2 = (x) => planChange(env, b, { date: b.drop_date, drop: b.drop_time, pick: b.pick_time, items: { pack: 1, med: 0, large: 0 }, ...x }).then((p) => p.diff, (e) => e.code);
+    assert.equal(changeMode(b), 'late'); assert.equal(await W2({ pick: hhmm(d + 90) }), 0); assert.equal(await W2({ items: { pack: 2, med: 0, large: 0 } }), 399);
+    assert.equal(await W2({ drop: hhmm(d + 30) }), 'late_limits'); assert.equal(await W2({ date: day(3) }), 'late_limits'); assert.equal(await W2({ items: { pack: 0, med: 1, large: 0 } }), 'late_limits');
+    globalThis.Date = RealDate; ok('in the last 2 hours only a new pick-up time or more bags are possible');
+  }
+  assert.equal(changeMode({ ...b, status: 'stored' }), ''); assert.equal(changeMode({ ...b, status: 'booked', drop_date: '2020-01-01' }), ''); ok('a stored or past booking cannot be changed');
+}
+{
   const { build } = await import('../tools/build-langs.mjs'); const fs = await import('node:fs'); const root = new URL('../', import.meta.url);
   const { out, missing } = build(); assert.equal(Object.keys(out).length, 20); assert.deepEqual(missing, []);
   for (const f in out) assert.ok(fs.existsSync(new URL(f, root)) && fs.readFileSync(new URL(f, root), 'utf8') === out[f], f + ' is out of date: run node tools/build-langs.mjs');

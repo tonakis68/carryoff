@@ -235,6 +235,54 @@ export const tpl = {
     text: `${hiText(b.name)}\n\nYour bags were handed back. Thank you for being our customer. We hope you enjoyed Varna, and we would be happy to look after your bags again.`,
     html: wrap('Thank you for being our customer', `<p>${hi(b.name)}</p><p>Your bags were handed back. Thank you for being our customer. We hope you enjoyed Varna, and we would be happy to look after your bags again.</p>`),
   }),
+  bookingChanged: (b = {}) => {
+    const money = b.paidMore ? `You paid EUR ${b.paidMore} more. ` : b.back ? `EUR ${b.back} is on its way back to your card. It usually arrives within 5 to 10 working days. ` : '';
+    return {
+      kind: 'booking_changed',
+      subject: `Your CarryOff booking ${b.ref} is changed`,
+      text: `${hiText(b.name)}\n\nYour booking ${b.ref} is changed. This replaces the times in our earlier email.\nPlace: ${b.place}, ${b.address}\nDrop-off ${b.date} at ${b.dropTime}. Pick up the same day by ${b.pickTime}.\nBags: ${b.bags}. Total: EUR ${b.total}. ${money}\nYour booking: ${b.bookingUrl}\nYour booking code and QR code stay the same.`,
+      html: wrap('Your booking is changed',
+        `<p style="margin:0 0 12px">${hi(b.name)}<br>Your booking is changed. This replaces the times in our earlier email.</p>` +
+        `<p style="margin:0 0 12px"><b>${esc(b.place)}</b><br>${esc(b.address)}<br>Drop-off: <b>${esc(b.date)} at ${esc(b.dropTime)}</b><br>Pick up the same day by <b>${esc(b.pickTime)}</b><br>Bags: <b>${esc(b.bags)}</b> · Total: <b>EUR ${esc(b.total)}</b></p>` +
+        (money ? `<p style="margin:0 0 12px">${esc(money)}</p>` : '') +
+        `<p style="margin:0 0 4px">Your booking code and QR code stay the same:</p><p style="font-size:28px;font-weight:700;letter-spacing:3px;margin:0 0 12px">${esc(b.ref)}</p>` +
+        `<p style="margin:0 0 12px"><img src="${esc(b.qrUrl)}" width="180" height="180" alt="QR code for booking ${esc(b.ref)}" style="display:block;border:1px solid #e3e8f4;border-radius:8px"></p>` +
+        `<p style="margin:0"><a href="${esc(b.bookingUrl)}" style="display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700">View my booking</a></p>`),
+    };
+  },
+  changeFailed: (b = {}) => ({
+    kind: 'change_failed',
+    subject: `We could not change your booking ${b.ref}`,
+    text: `${hiText(b.name)}\n\nThe change to your booking ${b.ref} was no longer possible, so nothing changed and your EUR ${b.amount} is on its way back to your card. It usually arrives within 5 to 10 working days. Your earlier booking is as it was. If you need help, reply to this email.`,
+    html: wrap('We could not change your booking', `<p>${hi(b.name)}</p><p>The change to your booking <b>${esc(b.ref || '')}</b> was no longer possible, so nothing changed and your <b>EUR ${esc(b.amount || '')}</b> is on its way back to your card. It usually arrives within 5 to 10 working days.</p><p>Your earlier booking is as it was. If you need help, reply to this email.</p>`),
+  }),
+  partnerBookingChanged: (b = {}) => {
+    const bg = (n) => (Number(n) === 1 ? '1 багаж' : `${n} багажа`), w = b.was || {};
+    return {
+      kind: 'partner_booking_changed',
+      subject: `Променена резервация ${b.ref}: ${bg(b.bags)}, ${b.date}`,
+      text: `Клиентът промени резервация ${b.ref}.\n\nКлиент: ${first(b.name) || '—'}\nСега: ${b.date}, ${b.dropTime}–${b.pickTime}, ${bg(b.bags)}\nПреди: ${w.date}, ${w.dropTime}–${w.pickTime}, ${bg(w.bags)}\n\nНе е нужно да правите нищо. При проблем: 0886 822 753.`,
+      html: wrap('Променена резервация',
+        `<p style="margin:0 0 12px">Клиентът промени резервация <b>${esc(b.ref || '')}</b> (${esc(first(b.name) || '—')}).</p>` +
+        `<p style="margin:0 0 12px">Сега: <b>${esc(b.date)}, ${esc(b.dropTime)}–${esc(b.pickTime)}, ${esc(bg(b.bags))}</b><br>Преди: ${esc(w.date)}, ${esc(w.dropTime)}–${esc(w.pickTime)}, ${esc(bg(w.bags))}</p>` +
+        `<p style="margin:0 0 12px">Не е нужно да правите нищо.</p><p style="font-size:13px;color:#5b6784;margin:0">При проблем: 0886 822 753.</p>`),
+    };
+  },
+  ownerBookingChanged: (b = {}) => {
+    const w = b.was || {}, money = b.paidMore ? `Paid EUR ${b.paidMore} more` : b.back ? `Refunded EUR ${b.back}` : 'Same price';
+    return {
+      kind: 'owner_booking_changed',
+      subject: `Booking ${b.ref} changed: ${b.partner}, ${b.date}`,
+      text: `Booking ${b.ref} at ${b.partner} was changed by the customer.\nNow: ${b.date}, ${b.dropTime} to ${b.pickTime}, bags: ${b.bags}\nBefore: ${w.date}, ${w.dropTime} to ${w.pickTime}, bags: ${w.bags}\n${money}. New total: EUR ${b.total}`,
+      html: wrap('Booking changed', `<p>Booking <b>${esc(b.ref || '')}</b> at <b>${esc(b.partner || '')}</b> was changed by the customer.</p><p>Now: <b>${esc(b.date)}, ${esc(b.dropTime)} to ${esc(b.pickTime)}, bags: ${esc(b.bags)}</b><br>Before: ${esc(w.date)}, ${esc(w.dropTime)} to ${esc(w.pickTime)}, bags: ${esc(w.bags)}<br>${esc(money)}. New total: EUR ${esc(b.total)}</p>`),
+    };
+  },
+  ownerRefundProblem: (b = {}) => ({
+    kind: 'owner_refund_problem',
+    subject: `Refund EUR ${b.amount} by hand: booking ${b.ref}`,
+    text: `Part of a refund for booking ${b.ref} did not go through. Please refund EUR ${b.amount} in Stripe on payment ${b.pi}.`,
+    html: wrap('Refund by hand', `<p>Part of a refund for booking <b>${esc(b.ref || '')}</b> did not go through. Please refund <b>EUR ${esc(b.amount || '')}</b> in Stripe on payment ${esc(b.pi || '')}.</p>`),
+  }),
   bookingCancelled: (b = {}) => ({
     kind: 'booking_cancelled',
     subject: 'Your booking was cancelled and refunded',
