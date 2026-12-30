@@ -1,6 +1,530 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://carryoff.eu/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://carryoff.eu/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/bg</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/de</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/ro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/el</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/tr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/pl</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/cs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/uk</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/ru</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/hu</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/sv</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/da</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/nb</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/sq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/sr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/zh</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
+  <url>
+    <loc>https://carryoff.eu/ja</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://carryoff.eu/"/>
+    <xhtml:link rel="alternate" hreflang="bg" href="https://carryoff.eu/bg"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://carryoff.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://carryoff.eu/ro"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://carryoff.eu/el"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://carryoff.eu/tr"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://carryoff.eu/pl"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://carryoff.eu/cs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://carryoff.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://carryoff.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://carryoff.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://carryoff.eu/uk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://carryoff.eu/ru"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://carryoff.eu/hu"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://carryoff.eu/sv"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://carryoff.eu/da"/>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://carryoff.eu/nb"/>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://carryoff.eu/sq"/>
+    <xhtml:link rel="alternate" hreflang="sr-Latn" href="https://carryoff.eu/sr"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://carryoff.eu/zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://carryoff.eu/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://carryoff.eu/"/>
+  </url>
   <url><loc>https://carryoff.eu/terms</loc></url>
   <url><loc>https://carryoff.eu/privacy</loc></url>
 </urlset>

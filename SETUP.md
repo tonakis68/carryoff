@@ -68,3 +68,9 @@ Bookings paid before stage 3 have no stored payment reference: refund those by h
 2. Deploy. The map, list and booking page now load places from the database. Checkout now also enforces opening hours and capacity.
 3. Add real partners in the site: For partners > Owner > Partners > Add a partner. The partner gets a welcome email with login steps.
 4. When real partners are in, switch the samples off: Owner > Partners > Switch off (or run `update partners set active=false where email like '%@partner.invalid';`).
+
+## Language pages
+
+- `index.html` is the English page and the only page to edit. Translations are in `i18n/<language>.json` (English text -> translation).
+- After any change to either, run `node tools/build-langs.mjs`. It remakes `de.html`, `bg.html` and the other language pages, served at `/de`, `/bg` and so on.
+- `node tests/run.mjs` fails if the language pages are out of date.

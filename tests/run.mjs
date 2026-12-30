@@ -837,4 +837,10 @@ tables.partners.push({ id: 'old', name: 'Closed', email: 'old@example.com', acti
   assert.equal((await act(gina, { ref: S.ref, action: 'refuse' })).code, 401); assert.equal((await act(nik, { ref: S.ref, action: 'refuse' })).code, 401); shop.active = true; ok('switching a partner off stops the partner and all their staff at once');
 }
 
+{
+  const { build } = await import('../tools/build-langs.mjs'); const fs = await import('node:fs'); const root = new URL('../', import.meta.url);
+  const { out, missing } = build(); assert.equal(Object.keys(out).length, 20); assert.deepEqual(missing, []);
+  for (const f in out) assert.ok(fs.existsSync(new URL(f, root)) && fs.readFileSync(new URL(f, root), 'utf8') === out[f], f + ' is out of date: run node tools/build-langs.mjs');
+  ok('the 20 language pages match index.html and i18n');
+}
 console.log(`\n${passed} checks passed`);
